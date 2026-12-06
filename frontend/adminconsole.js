@@ -184,7 +184,7 @@ function renderPipeline() {
 }
 
 // ── Approval queues ───────────────────────────────────────────
-let PENDING_SWIMMERS  = [];
+let PENDING_ENTRIES  = [];
 let PENDING_COACHES   = [];
 let PENDING_ACADEMIES = [];
 let PENDING_EVENTS    = [];
@@ -221,10 +221,10 @@ function switchAdminTab(tabId, btnEl) {
   if (help && TAB_SEARCH[tabId]) SF.Info.attach(help, TAB_SEARCH[tabId].help);
 }
 function renderTab(tabId, q = currentQuery()) {
-  ({ swimmersTab: renderSwimmers, coachesTab: renderCoaches, academiesTab: renderAcademies, eventsTab: renderEvents })[tabId](q);
+  ({ swimmersTab: renderEntries, coachesTab: renderCoaches, academiesTab: renderAcademies, eventsTab: renderEvents })[tabId](q);
   const count = $('adminConsoleCount');
   if (count) {
-    const list = { swimmersTab: PENDING_SWIMMERS, coachesTab: PENDING_COACHES, academiesTab: PENDING_ACADEMIES, eventsTab: PENDING_EVENTS }[tabId];
+    const list = { swimmersTab: PENDING_ENTRIES, coachesTab: PENDING_COACHES, academiesTab: PENDING_ACADEMIES, eventsTab: PENDING_EVENTS }[tabId];
     const shown = SF.Search.run(list, TAB_SEARCH[tabId].strategy, q).length;
     count.textContent = q ? `${shown} of ${list.length} match` : '';
   }
@@ -267,10 +267,10 @@ async function loadAllQueues() {
   try {
     const { items, error } = window.SwimEntries ? await SwimEntries.loadPending() : { items: [] };
     if (error) console.warn('[AdminConsole] entries load error:', error);
-    PENDING_SWIMMERS = items;
+    PENDING_ENTRIES = items;
   } catch (e) {
     console.warn('[AdminConsole] entries load error:', e.message);
-    PENDING_SWIMMERS = [];
+    PENDING_ENTRIES = [];
   }
 
   // 2. Load Pending Coaches
@@ -315,15 +315,15 @@ async function loadAllQueues() {
 window.loadAllQueues = loadAllQueues;
 
 function updateBadgesAndMetrics() {
-  $('cntSwimmers').textContent  = PENDING_SWIMMERS.length;
+  $('cntSwimmers').textContent  = PENDING_ENTRIES.length;
   $('cntAcademies').textContent = PENDING_ACADEMIES.length;
 
-  $('badgeSwimmers').textContent  = PENDING_SWIMMERS.length;
+  $('badgeSwimmers').textContent  = PENDING_ENTRIES.length;
   $('badgeCoaches').textContent   = PENDING_COACHES.length;
   $('badgeAcademies').textContent = PENDING_ACADEMIES.length;
   $('badgeEvents').textContent    = PENDING_EVENTS.length;
 
-  const total = PENDING_SWIMMERS.length + PENDING_COACHES.length + PENDING_ACADEMIES.length + PENDING_EVENTS.length;
+  const total = PENDING_ENTRIES.length + PENDING_COACHES.length + PENDING_ACADEMIES.length + PENDING_EVENTS.length;
   const totalEl = $('acTotalPending');
   totalEl.textContent = total;
   totalEl.classList.toggle('is-zero', total === 0);
@@ -350,15 +350,15 @@ function actionCell(prefix, id, approveFn, rejectFn, name, approveLabel = 'Appro
 }
 
 // Event entries: Admins approve these themselves for the meets they run
-function renderSwimmers(q = '') {
+function renderEntries(q = '') {
   const tbody = $('swimmersTableBody');
-  const filtered = SF.Search.run(PENDING_SWIMMERS, TAB_SEARCH.swimmersTab.strategy, q);
+  const filtered = SF.Search.run(PENDING_ENTRIES, TAB_SEARCH.swimmersTab.strategy, q);
   tbody.innerHTML = filtered.length
     ? filtered.map(SwimEntries.rowHtml).join('')
     : emptyRow(5, q ? 'No entries match your search.' : 'No event entries are waiting for approval.');
 }
 if (window.SwimEntries) SwimEntries.onDecided(id => {
-  PENDING_SWIMMERS = PENDING_SWIMMERS.filter(it => it.booking.booking_id !== id);
+  PENDING_ENTRIES = PENDING_ENTRIES.filter(it => it.booking.booking_id !== id);
   updateBadgesAndMetrics();
 });
 

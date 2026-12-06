@@ -653,15 +653,6 @@ function renderLeaderboard() {
   openModal('leaderboardModal');
 }
 
-// ─── Safe saving ──────────────────────────────────────────────
-// Only update a lane if it still holds what this page last loaded or saved,
-// so two officials can't silently overwrite each other's times.
-function unchangedSince(query, lane) {
-  const s = lane.saved || {};
-  query = s.time == null ? query.is('finish_time_ms', null) : query.eq('finish_time_ms', s.time);
-  return query.eq('status', s.status || 'OK');
-}
-
 // ─── Upload: result-sheet CSV from Race control ───────────────
 function parseCsv(text) {
   const rows = [];

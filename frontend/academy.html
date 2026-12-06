@@ -124,16 +124,9 @@
 
         .dir-people { display:grid; grid-template-columns:repeat(auto-fill, minmax(17rem, 1fr)); gap:16px; }
         .dir-people[hidden], #acdGrid[hidden], .dir-seg[hidden], .dir-chips[hidden] { display:none; }
-        .dir-person { background:#fff; border:1px solid var(--dir-line); border-radius:16px; padding:18px 20px; display:flex; flex-direction:column; gap:12px; }
-        .dir-person-top { display:flex; align-items:center; gap:12px; min-width:0; }
-        .dir-person-avatar { width:48px; height:48px; border-radius:999px; background:var(--dir-deep); color:#fff; display:grid; place-items:center; font-weight:700; flex:none; }
-        .dir-person-avatar.girl { background:#9d174d; }
-        .dir-person-name { margin:0; font-size:1.05rem; font-weight:700; color:var(--dir-ink); overflow-wrap:anywhere; }
-        .dir-person-sub { font-size:0.82rem; color:var(--dir-muted); }
         .dir-tags { display:flex; flex-wrap:wrap; gap:6px; }
         .dir-tag { font-size:0.75rem; font-weight:600; padding:3px 10px; border-radius:999px; background:#e3f2f6; color:var(--dir-deep); }
         .dir-tag.plain { background:var(--dir-ground); color:var(--dir-body); }
-        .dir-person .dir-btn { align-self:flex-start; }
         .dir-private { background:#fff; border:1px solid var(--dir-line); border-radius:16px; padding:28px; display:flex; gap:16px; align-items:flex-start; color:var(--dir-body); line-height:1.6; }
         .dir-private[hidden] { display:none; }
         .dir-private > i { font-size:1.8rem; color:var(--dir-pool); margin-top:4px; }
@@ -275,6 +268,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
     <script src="supabase.js?v=7"></script>
     <script src="auth.js?v=16"></script>
-    <script src="academy.js?v=10"></script>
+    <script src="academy.js?v=11"></script>
 </body>
 </html>

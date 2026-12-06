@@ -28,7 +28,6 @@
     actions: ['Switch tabs to see each kind of record.', 'Search inside the current tab — the search follows the tab (swimmer name or ID, coach name, academy name, meet title).', 'Approve, or send back with a reason.'],
     rules: ['Sending back needs a reason; the person who submitted it sees that reason.', 'Only a super admin can make the final decision on organizer meets.'],
   };
-  H.qSwimmers = { title: 'Swimmers waiting', what: 'Swimmer profiles that need checking before they can race.', actions: ['Search by swimmer name or SFI / swimmer ID.', 'Approve, or send back with a reason.'], rules: ['Check the name and date of birth against the ID document.', 'Age group is worked out from the date of birth.'] };
   H.qCoaches = { title: 'Coaches waiting', what: 'Coach profiles that need checking.', actions: ['Search by coach name.', 'Approve, or send back with a reason.'], rules: ['A coach can belong to one academy, or be independent.'] };
   H.qAcademies = { title: 'Academies waiting', what: 'Swim academies that asked to be listed.', actions: ['Search by academy name.', 'Approve, or send back with a reason.'], rules: ['Academy names are unique.', 'Only approved academies appear in the directory and earn leaderboard points.'] };
   H.qEvents = { title: 'Organizer meets', what: 'Meets created by outside organizers.', actions: ['Search by meet title.', 'Review the details; a super admin makes the final decision.'], rules: ['Meet titles are unique.'] };

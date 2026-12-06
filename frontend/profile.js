@@ -110,27 +110,15 @@ function renderHeader() {
   $('statPB').textContent          = PROFILE.stats.pb;
   $('statTournaments').textContent = PROFILE.stats.tournaments;
 
-  // Dynamic verification status pill
+  // Accounts need no approval, so the pill only changes for a swimmer an
+  // admin declined under the old verification flow (event entries are
+  // approved instead; see My registrations)
   const vEl = document.querySelector('.pf-verified');
-  if (vEl) {
-    const st = PROFILE.status || 'APPROVED_ACTIVE';   // accounts need no approval
-    if (st === 'APPROVED_ACTIVE') {
-      vEl.className = 'pf-verified';
-      vEl.title = 'Verified Account';
-      vEl.style.cssText = 'background:var(--success-light);color:var(--success);border:1px solid #a3d9a5;';
-      vEl.innerHTML = '<i class="fas fa-check-circle"></i> Verified';
-    } else if (st === 'REJECTED') {
-      vEl.className = 'pf-verified rejected';
-      // Hovering the pill shows the reason the admin gave
-      vEl.title = PROFILE.rejectionNotes ? `Declined: ${PROFILE.rejectionNotes}` : 'Verification Declined by Admin';
-      vEl.style.cssText = 'background:#fde8e8;color:var(--danger);border:1px solid #fca5a5;';
-      vEl.innerHTML = '<i class="fas fa-times-circle"></i> Verification Declined';
-    } else {
-      vEl.className = 'pf-verified pending';
-      vEl.title = 'Pending Admin Verification';
-      vEl.style.cssText = 'background:#fff3cd;color:#856404;border:1px solid #ffeeba;';
-      vEl.innerHTML = '<i class="fas fa-clock"></i> Pending Verification';
-    }
+  if (vEl && PROFILE.status === 'REJECTED') {
+    vEl.className = 'pf-verified rejected';
+    vEl.title = PROFILE.rejectionNotes ? `Declined: ${PROFILE.rejectionNotes}` : 'Verification Declined by Admin';
+    vEl.style.cssText = 'background:#fde8e8;color:var(--danger);border:1px solid #fca5a5;';
+    vEl.innerHTML = '<i class="fas fa-times-circle"></i> Verification Declined';
   }
 }
 

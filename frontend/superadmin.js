@@ -401,7 +401,6 @@ function renderS1B() {
     const feeChip = item.payType === 'A'
       ? `<span class="sa-fee-chip fee-na">None (online payments)</span>`
       : `<span class="sa-fee-chip fee-pending" title="Online payment of this fee is coming soon"><i class="fas fa-clock"></i> ₹5,000 not paid online</span>`;
-    const canApprove = true;
     const emailTag = item.createdByEmail
       ? `<div style="font-size:0.72rem;color:var(--primary);margin-top:2px;"><i class="fas fa-envelope" style="font-size:0.65rem;"></i> ${escHtml(item.createdByEmail)}</div>`
       : '';
@@ -417,7 +416,7 @@ function renderS1B() {
       <td>${feeChip}</td>
       <td id="s1b-act-${i}">
         ${reviewBtn(item.id)}
-        <button class="sa-btn-approve" ${!canApprove?'disabled title="Upfront fee not paid — cannot approve"':''} onclick="doApprove('s1b',${i})">
+        <button class="sa-btn-approve" onclick="doApprove('s1b',${i})">
           <i class="fas fa-check"></i> Approve
         </button>
         <button class="sa-btn-reject" onclick="doReject('s1b',${i})">
@@ -437,16 +436,13 @@ function renderS2() {
     return;
   }
   $('s2Body').innerHTML = S2_QUEUE.map((item, i) => {
-    const entityBadge = item.entityType === 'SWIMMER'
-      ? `<span class="entity-badge" style="background:#e0e7ff;color:#3730a3;"><i class="fas fa-swimmer"></i> Swimmer Profile</span>`
-      : item.entityType === 'ACADEMY'
-        ? `<span class="entity-badge entity-academy"><i class="fas fa-building"></i> Academy</span>`
-        : item.entityType === 'ORGANIZER'
-          ? `<span class="entity-badge entity-academy"><i class="fas fa-user-tie"></i> Organizer</span>`
-          : `<span class="entity-badge entity-coach"><i class="fas fa-chalkboard-teacher"></i> Coach</span>`;
-    const submissionLabel = item.entityType === 'SWIMMER' ? 'Swimmer registration'
-      : item.entityType === 'ACADEMY' ? 'Academy submission'
-        : item.entityType === 'ORGANIZER' ? 'Organizer signup' : 'Coach submission';
+    const entityBadge = item.entityType === 'ACADEMY'
+      ? `<span class="entity-badge entity-academy"><i class="fas fa-building"></i> Academy</span>`
+      : item.entityType === 'ORGANIZER'
+        ? `<span class="entity-badge entity-academy"><i class="fas fa-user-tie"></i> Organizer</span>`
+        : `<span class="entity-badge entity-coach"><i class="fas fa-chalkboard-teacher"></i> Coach</span>`;
+    const submissionLabel = item.entityType === 'ACADEMY' ? 'Academy submission'
+      : item.entityType === 'ORGANIZER' ? 'Organizer signup' : 'Coach submission';
     const emailTag = item.email
       ? `<div style="font-size:0.72rem;color:var(--primary);margin-top:2px;"><i class="fas fa-envelope" style="font-size:0.65rem;"></i> ${escHtml(item.email)}</div>`
       : '';
@@ -464,9 +460,7 @@ function renderS2() {
       </td>
       <td style="font-family:monospace;font-size:0.78rem;">
         ${escHtml(item.credentialId)}
-        ${item.swimmer && window.SwimDocs
-          ? window.SwimDocs.linksHtml(item.swimmer, 'sa-doc-link')
-          : item.documentUrl
+        ${item.documentUrl
           ? `<a href="${escHtml(item.documentUrl)}" target="_blank" rel="noopener" class="sa-doc-link"><i class="fas fa-file-alt"></i> View Document</a>`
           : `<span class="sa-doc-none"><i class="fas fa-file-circle-xmark"></i> No document</span>`}
       </td>

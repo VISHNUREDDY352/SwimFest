@@ -183,28 +183,6 @@ function renderGrid(list) {
 }
 
 // ─── Coaches ──────────────────────────────────────────────────
-function coachCard(c) {
-  const ac = academyOf(c.academy_id);
-  const card = document.createElement('article');
-  card.className = 'dir-person';
-  card.innerHTML = `
-    <div class="dir-person-top">
-      <span class="dir-person-avatar" aria-hidden="true">${escHtml(initials(c.full_name.replace(/\./g, ' ')))}</span>
-      <div style="min-width:0;">
-        <h3 class="dir-person-name dir-display">${escHtml(c.full_name)}</h3>
-        <div class="dir-person-sub">${escHtml(c.designation)} · ${ac ? escHtml(ac.academy_name) : (c.academy_id ? 'Academy not verified yet' : 'Independent coach')}</div>
-      </div>
-    </div>
-    <div class="dir-tags">
-      ${c.certifications.slice(0, 3).map(t => `<span class="dir-tag">${escHtml(t)}</span>`).join('')}
-      ${c.experience_years ? `<span class="dir-tag plain">${c.experience_years} yrs experience</span>` : ''}
-      ${ac ? `<span class="dir-tag plain"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> ${escHtml(ac.city)}</span>` : ''}
-    </div>
-    <button type="button" class="dir-btn dir-btn-ghost">View profile</button>`;
-  card.querySelector('button').addEventListener('click', () => openCoachProfile(c.coach_id));
-  return card;
-}
-
 function openCoachProfile(coachId) {
   const c = COACHES.find(x => x.coach_id === coachId);
   if (!c) return;
@@ -231,23 +209,6 @@ function openCoachProfile(coachId) {
 }
 
 // ─── Swimmers (staff only) ────────────────────────────────────
-function swimmerCard(sw) {
-  const card = document.createElement('article');
-  card.className = 'dir-person';
-  card.innerHTML = `
-    <div class="dir-person-top">
-      <span class="dir-person-avatar${sw.gender === 'Girl' ? ' girl' : ''}" aria-hidden="true">${escHtml(initials(sw.name))}</span>
-      <div style="min-width:0;">
-        <h3 class="dir-person-name dir-display">${escHtml(sw.name)}</h3>
-        <div class="dir-person-sub">${escHtml([sw.category, sw.gender === 'Girl' ? 'Girls' : sw.gender === 'Boy' ? 'Boys' : ''].filter(Boolean).join(' · ') || 'Age group not set')}</div>
-      </div>
-    </div>
-    <div class="dir-tags"><span class="dir-tag plain">${sw.academyName ? escHtml(sw.academyName) : 'No academy'}</span></div>
-    <button type="button" class="dir-btn dir-btn-ghost">View profile</button>`;
-  card.querySelector('button').addEventListener('click', () => openSwimmerProfile(sw.id));
-  return card;
-}
-
 async function openSwimmerProfile(swimmerId) {
   const sw = SWIMMERS.find(x => x.id === swimmerId);
   if (!sw || !isStaffViewer()) return;

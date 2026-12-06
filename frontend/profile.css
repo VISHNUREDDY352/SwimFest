@@ -197,7 +197,6 @@
 .pf-reg-status { font-size: 0.65rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
 .reg-confirmed { background: #d1fae5; color: #065f46; }
 .reg-upcoming { background: #dbeafe; color: #1e40af; }
-.reg-completed { background: var(--gray-light); color: var(--gray); }
 .reg-pending  { background: #fef3c7; color: #92400e; }
 .reg-declined { background: #fde8e8; color: #b91c1c; }
 .pf-reg-item { align-items: flex-start; }
