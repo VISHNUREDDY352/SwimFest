@@ -55,6 +55,12 @@ function setQueueCount(key, n, label) {
 // Only queues with something in them get a tab. When every queue is empty the
 // tabs, search and tables are replaced by one "all caught up" message.
 const QUEUES_LOADED = new Set();
+// Safety net: a queue that never answers (slow network) mustn't keep Approvals on "Loading…"
+setTimeout(() => {
+  ['entries', 's2', 's1a', 's1b', 'reopen'].forEach(k => {
+    if (!QUEUES_LOADED.has(k)) { console.warn(`[SwimFest] ${k} queue didn't load in time`); setQueueCount(k, QUEUE_COUNTS[k] || 0); }
+  });
+}, 12000);
 function updateApprovalView() {
   const counts = Object.assign({}, QUEUE_COUNTS, { sentback: SENT_BACK.length });
   const loaded = ['entries', 's2', 's1a', 's1b', 'reopen'].every(k => QUEUES_LOADED.has(k));
@@ -65,7 +71,9 @@ function updateApprovalView() {
       ? `${total} ${total === 1 ? 'item needs' : 'items need'} your decision`
       : 'Nothing waiting for you · updates live';
   }
-  if (!loaded) return;
+  // While queues are still loading, show a loading message instead of empty tabs and tables
+  if ($('saLoading')) $('saLoading').hidden = loaded;
+  if (!loaded) { $('saQueues').hidden = true; $('saAllClear').hidden = true; return; }
   const nonEmpty = Object.keys(QUEUE_META).filter(k => counts[k] > 0);
   document.querySelectorAll('.sa-qtab[data-queue]').forEach(t => { t.hidden = !counts[t.dataset.queue]; });
   $('saAllClear').hidden = nonEmpty.length > 0;
@@ -205,8 +213,11 @@ window.approveSentBack = function (i) {
 // ── Supabase: event entries (parent registrations) waiting for approval ─
 async function loadEntryQueue() {
   const body = $('entriesBody');
-  if (!window.sb || !body || !window.SwimEntries) return;
-  const { items, error, notReady } = await SwimEntries.loadPending();
+  if (!window.sb || !body || !window.SwimEntries) { setQueueCount('entries', 0); return; }   // never leave Approvals waiting
+  let res;
+  try { res = await SwimEntries.loadPending(); }
+  catch (e) { res = { items: [], error: e.message }; }   // a network error must not leave Approvals waiting
+  const { items, error, notReady } = res;
   if (error) console.warn('[SwimFest] entries queue:', error);
   // Say so plainly when the database hasn't been set up for entry approval yet
   let warn = $('saEntriesNotReady');
@@ -230,7 +241,7 @@ if (window.SwimEntries) SwimEntries.onDecided(() => setQueueCount('entries', Swi
 // ── Supabase: pending academy / coach / organizer verifications ─
 // Swimmer accounts don't need approval; their event entries do (above)
 async function loadVerificationQueue() {
-  if (!window.sb) return;
+  if (!window.sb) { setQueueCount('s2', 0); return; }
   const waiting = q => q.eq('status', 'PENDING_VERIFICATION');
   const [orgRes, acRes, coRes] = await Promise.all([
     waiting(window.sb.from('organizer_directory').select('*')),
@@ -265,13 +276,13 @@ async function loadVerificationQueue() {
 // ── Supabase: meet reopen requests (from organizers) ──────────
 let REOPEN_QUEUE = [];
 async function loadReopenQueue() {
-  if (!window.sb) return;
+  if (!window.sb) { setQueueCount('reopen', 0); return; }
   const { data, error } = await window.sb
     .from('reopen_request_queue')
     .select('*')
     .eq('status', 'PENDING')
     .order('created_at', { ascending: true });
-  if (error) { console.error('[SwimFest] reopen queue:', error.message); return; }
+  if (error) console.error('[SwimFest] reopen queue:', error.message);   // still report back, so Approvals never hangs
   REOPEN_QUEUE = data || [];
   renderReopenQueue();
 }

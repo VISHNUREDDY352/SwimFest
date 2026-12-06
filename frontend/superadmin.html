@@ -293,6 +293,7 @@
 
         /* ── Simplified console ── */
         .sa-allclear { text-align:center; padding:3.5rem 1.5rem; background:var(--sf-surface); border:1px solid var(--sf-line); border-radius:12px; }
+        .sa-allclear[hidden], #saQueues[hidden] { display:none !important; }
         .sa-allclear h2 { margin:14px 0 6px; font-size:1.25rem; }
         .sa-allclear p { margin:0 auto; max-width:30rem; color:var(--sf-muted); }
         .sa-allclear-icon { display:inline-flex; width:56px; height:56px; border-radius:999px; align-items:center; justify-content:center;
@@ -435,6 +436,12 @@
 
             <!-- TAB 1: APPROVALS -->
             <div class="sa-tab-panel active" id="panel-dashboard" data-tab-panel="dashboard" data-title="Approvals">
+                <!-- Shown until every queue has loaded (no half-built tabs and empty tables) -->
+                <div class="sa-allclear" id="saLoading" role="status" aria-live="polite">
+                    <span class="sa-allclear-icon" aria-hidden="true" style="background:#e0f2fe;color:#0369a1;"><i class="fas fa-spinner fa-spin"></i></span>
+                    <h2>Loading approvals…</h2>
+                    <p>Checking event entries, sign-ups, meets and reopen requests.</p>
+                </div>
                 <!-- Shown instead of the queues when nothing is waiting -->
                 <div class="sa-allclear" id="saAllClear" hidden>
                     <span class="sa-allclear-icon" aria-hidden="true"><i class="fas fa-check"></i></span>
@@ -445,7 +452,7 @@
                         <a href="orgcreate.html" data-tool="createmeet" class="sf-btn sf-btn-primary"><i class="fas fa-plus"></i> Create a meet</a>
                     </div>
                 </div>
-                <section class="sa-section" id="saQueues" aria-label="Approval queues">
+                <section class="sa-section" id="saQueues" aria-label="Approval queues" hidden>
                     <div class="sa-qtabs" role="tablist" aria-label="Queues">
                         <button class="sa-qtab active" role="tab" data-queue="entries">Event entries <span class="sa-qcount" id="entriesBadge">…</span></button>
                         <button class="sa-qtab" role="tab" data-queue="s2">Verifications <span class="sa-qcount" id="s2Badge">…</span></button>
@@ -752,6 +759,6 @@
     <script src="governance.js?v=1"></script>
     <script src="swimmerdocs.js?v=1"></script>
     <script src="entryapprovals.js?v=2"></script>
-    <script src="superadmin.js?v=33"></script>
+    <script src="superadmin.js?v=34"></script>
 </body>
 </html>
