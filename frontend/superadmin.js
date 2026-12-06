@@ -55,6 +55,7 @@ function setQueueCount(key, n, label) {
 // Only queues with something in them get a tab. When every queue is empty the
 // tabs, search and tables are replaced by one "all caught up" message.
 const QUEUES_LOADED = new Set();
+let userPickedQueue = false;
 // Safety net: a queue that never answers (slow network) mustn't keep Approvals on "Loading…"
 setTimeout(() => {
   ['entries', 's2', 's1a', 's1b', 'reopen'].forEach(k => {
@@ -74,11 +75,16 @@ function updateApprovalView() {
   // While queues are still loading, show a loading message instead of empty tabs and tables
   if ($('saLoading')) $('saLoading').hidden = loaded;
   if (!loaded) { $('saQueues').hidden = true; $('saAllClear').hidden = true; return; }
-  const nonEmpty = Object.keys(QUEUE_META).filter(k => counts[k] > 0);
-  document.querySelectorAll('.sa-qtab[data-queue]').forEach(t => { t.hidden = !counts[t.dataset.queue]; });
-  $('saAllClear').hidden = nonEmpty.length > 0;
-  $('saQueues').hidden = nonEmpty.length === 0;
-  if (nonEmpty.length && !nonEmpty.includes(ACTIVE_QUEUE)) switchQueue(nonEmpty[0]);
+  // The main queues always have a tab, so you can always find where meets and
+  // entries are approved; the rarer ones only appear when something is waiting.
+  const ALWAYS = ['entries', 's1a', 's1b'];
+  const shown = Object.keys(QUEUE_META).filter(k => ALWAYS.includes(k) || counts[k] > 0);
+  document.querySelectorAll('.sa-qtab[data-queue]').forEach(t => { t.hidden = !shown.includes(t.dataset.queue); });
+  $('saAllClear').hidden = true;
+  $('saQueues').hidden = false;
+  // Open on a queue that has something in it (else stay where you are)
+  const firstBusy = shown.find(k => counts[k] > 0);
+  if (!shown.includes(ACTIVE_QUEUE) || (firstBusy && !counts[ACTIVE_QUEUE] && !userPickedQueue)) switchQueue(firstBusy || 'entries');
 }
 
 function openModal(id)  { const m=$(id); m.classList.add('active'); m.style.display='flex'; }
@@ -349,7 +355,7 @@ window.denyReopen = async function(i) {
 function renderS1A() {
   setQueueCount('s1a', S1A_QUEUE.length);
   if (!S1A_QUEUE.length) {
-    $('s1aBody').innerHTML = emptyRow('No internal meets from Admins are waiting for approval.');
+    $('s1aBody').innerHTML = emptyRow('No meets from Admins are waiting. When an Admin creates a meet and presses Submit for approval, it appears here.');
     return;
   }
   $('s1aBody').innerHTML = S1A_QUEUE.map((item, i) => {
@@ -384,7 +390,7 @@ function renderS1A() {
 function renderS1B() {
   setQueueCount('s1b', S1B_QUEUE.length);
   if (!S1B_QUEUE.length) {
-    $('s1bBody').innerHTML = emptyRow('No organizer meets are waiting for approval.');
+    $('s1bBody').innerHTML = emptyRow('No meets from outside organizers are waiting. When an organizer submits a meet for approval, it appears here.');
     return;
   }
   $('s1bBody').innerHTML = S1B_QUEUE.map((item, i) => {
@@ -1265,6 +1271,7 @@ function initTabs() {
     el.addEventListener('click', function(e) {
       e.preventDefault();
       ACTIVE_QUEUE = this.getAttribute('data-queue');
+      userPickedQueue = true;   // live updates won't move you off a tab you chose
       switchTab('dashboard');
       setNavOpen(false);
     });
