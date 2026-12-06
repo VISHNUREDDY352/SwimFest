@@ -19,6 +19,12 @@ function avatarHtml(name, i) {
   return `<span class="sa-avatar sa-av-${i % 4}">${escHtml(initials)}</span>`;
 }
 
+// A meet's title opens its full review page (everything the host submitted)
+function reviewLink(id, title) {
+  return `<a class="sa-meet-title sa-review-link" href="meetreview.html?t=${encodeURIComponent(id)}" title="Open the full meet details">${escHtml(title || 'Untitled meet')} <i class="fas fa-arrow-up-right-from-square" aria-hidden="true" style="font-size:0.7em;opacity:0.6;"></i></a>`;
+}
+const reviewBtn = id => `<a class="sa-btn-review" href="meetreview.html?t=${encodeURIComponent(id)}"><i class="fas fa-eye"></i> Review</a>`;
+
 function emptyRow(msg) {
   return `<tr><td colspan="5" class="sa-empty-cell">
     <div class="sa-empty-icon"><i class="fas fa-check"></i></div>
@@ -179,7 +185,7 @@ function renderSentBack() {
     return `<tr>
       <td><div class="sa-person">${avatarHtml(host, i)}<div><div class="sa-meet-title">${escHtml(host)}</div>
         <div style="font-size:0.72rem;color:var(--gray);margin-top:2px;">Waiting on organizer</div></div></div></td>
-      <td><div class="sa-meet-title">${escHtml(t.title)}</div></td>
+      <td>${reviewLink(t.tournament_id, t.title)}</td>
       <td>${escHtml(fmtDateRange(t.start_date, t.end_date))}<div style="font-size:0.75rem;color:var(--gray);">${escHtml(`${t.venue_name || ''}${t.city ? ', ' + t.city : ''}`)}</div></td>
       <td style="max-width:22rem;">${reasonHtml}</td>
       <td><button class="sa-btn-approve" onclick="approveSentBack(${i})"><i class="fas fa-check"></i> Approve &amp; publish</button></td>
@@ -286,7 +292,7 @@ function renderReopenQueue() {
           <div class="sa-meet-sub">${escHtml(r.contact_person || '')}</div>
         </div></div>
       </td>
-      <td>${escHtml(r.tournament_title || '')}</td>
+      <td>${reviewLink(r.tournament_id, r.tournament_title || '')}</td>
       <td style="max-width:260px;">${escHtml(r.reason || '')}</td>
       <td style="font-size:0.75rem;color:var(--gray);">${escHtml(new Date(r.created_at).toLocaleString('en-IN'))}</td>
       <td id="reopen-act-${i}">
@@ -346,10 +352,11 @@ function renderS1A() {
           ${emailTag}
         </div></div>
       </td>
-      <td><div class="sa-meet-title">${escHtml(item.title)}</div></td>
+      <td>${reviewLink(item.id, item.title)}</td>
       <td>${escHtml(item.dates)}</td>
       <td>${escHtml(item.venue)}</td>
       <td id="s1a-act-${i}">
+        ${reviewBtn(item.id)}
         <button class="sa-btn-approve" onclick="doApprove('s1a',${i})">
           <i class="fas fa-check"></i> Approve
         </button>
@@ -388,10 +395,11 @@ function renderS1B() {
           ${emailTag}
         </div></div>
       </td>
-      <td><div class="sa-meet-title">${escHtml(item.title)}</div></td>
+      <td>${reviewLink(item.id, item.title)}</td>
       <td>${payChip}</td>
       <td>${feeChip}</td>
       <td id="s1b-act-${i}">
+        ${reviewBtn(item.id)}
         <button class="sa-btn-approve" ${!canApprove?'disabled title="Upfront fee not paid — cannot approve"':''} onclick="doApprove('s1b',${i})">
           <i class="fas fa-check"></i> Approve
         </button>
