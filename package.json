@@ -10,7 +10,13 @@
     "frontend": "python -m http.server 3000 --directory frontend",
     "install:backend": "cd backend && npm install",
     "postinstall": "cd backend && npm install",
-    "test": "node --test \"tests/**/*.test.js\""
+    "test": "node --test \"tests/**/*.test.js\"",
+    "excel:template": "node scripts/excel/template.js",
+    "excel:check": "node scripts/excel/import.js",
+    "excel:import": "node scripts/excel/import.js --import",
+    "excel:undo": "node scripts/excel/import.js --undo",
+    "db:status": "node scripts/excel/import.js --status",
+    "excel:roster": "node scripts/excel/roster.js"
   },
   "keywords": [
     "swimming",
@@ -24,6 +30,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.1.0",
     "@supabase/supabase-js": "^2.118.0",
-    "nodemailer": "10.3.1"
+    "nodemailer": "10.3.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   }
 }

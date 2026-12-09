@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="core/sf.js?v=2"></script>
-    <script src="core/icons.js?v=2"></script>
+    <script src="core/icons.js?v=3"></script>
     <script src="core/components.js?v=2"></script>
-    <script src="core/help.js?v=2"></script>
+    <script src="core/shell.js?v=4"></script>
+    <script src="core/help.js?v=6"></script>
     <script src="embed.js?v=3"></script>
     <title>Academies, Coaches & Swimmers — SwimFest</title>
     <link rel="stylesheet" href="styles.css?v=24">
@@ -149,7 +150,7 @@
         .dir-search-clear:hover { background:var(--sf-subtle); color:var(--sf-text); }
         #pendingNote a { font-weight:700; }
     </style>
-    <link rel="stylesheet" href="core/sf.css?v=6">
+    <link rel="stylesheet" href="core/sf.css?v=14">
 </head>
 <body class="dir-page">
 
@@ -182,13 +183,15 @@
         <a href="heatsheets.html" class="nav-link">Heat sheets</a>
     </div>
 
-    <main class="sf-page dir-simple" id="main">
-        <div class="sf-head">
-            <div>
-                <h1 class="sf-title" id="adTitle" data-help="directory">Academies</h1>
-                <p class="sf-sub" id="adSub">Every academy here has been checked by the SwimFest team.</p>
-            </div>
+    <section class="sx-page-hero" aria-labelledby="adTitle">
+        <div class="sx-page-hero-inner">
+            <p class="sx-eyebrow"><i class="fas fa-building-columns"></i> Academies &amp; coaches</p>
+            <h1 id="adTitle" data-help="directory">Academies</h1>
+            <p id="adSub">Every academy here has been checked by the SwimFest team.</p>
         </div>
+    </section>
+
+    <main class="sf-page dir-simple" id="main">
 
         <!-- Staff only: what's waiting for review (filled by academy.js) -->
         <p class="sf-note sf-note-warn" id="pendingNote" hidden></p>
@@ -268,6 +271,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
     <script src="supabase.js?v=7"></script>
     <script src="auth.js?v=16"></script>
-    <script src="academy.js?v=11"></script>
+    <script src="academy.js?v=12"></script>
 </body>
 </html>

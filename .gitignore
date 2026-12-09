@@ -15,3 +15,9 @@ package-lock.json
 .env.local
 backend/.env
 backend/.env.local
+
+# Mock data dropped into excel/ stays on this computer (only the guide and template are shared)
+excel/*
+!excel/README.md
+!excel/templates/
+excel/.imported.json

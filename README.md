@@ -156,6 +156,11 @@ npm run frontend
 Then open http://localhost:3000/index.html
 (hard-refresh with Ctrl+Shift+R — dev server sends no cache headers).
 
+## Mock data from Excel
+Put `.xlsx` / `.csv` files in [`excel/`](excel/README.md) and load them into Supabase:
+`npm run excel:check` (checks, saves nothing) → `npm run excel:import` → `npm run excel:undo` (removes it all).
+Needs `SUPABASE_SERVICE_ROLE_KEY` in `backend/.env`. Template: `excel/templates/`.
+
 ## Deploy
 Pushes to `main` auto-deploy on Vercel (`outputDirectory: "frontend"`). `vercel.json` sets no-cache headers for
 HTML so the live site is never stale.

@@ -198,9 +198,9 @@
       .order('start_date', { ascending: false }).limit(60);
     const rows = (data || []).map(t => ({ t, phase: MS ? MS.phase(t) : 'upcoming' }));
     const groups = [
-      ['ongoing', 'Happening now', rows.filter(r => r.phase === 'ongoing')],
-      ['upcoming', 'Coming up', rows.filter(r => r.phase === 'upcoming').reverse()],
-      ['past', 'Recently finished', rows.filter(r => r.phase === 'past').slice(0, 6)],
+      ['ongoing', 'Live events', rows.filter(r => r.phase === 'ongoing')],
+      ['upcoming', 'Scheduled events', rows.filter(r => r.phase === 'upcoming').reverse()],
+      ['past', 'Completed events', rows.filter(r => r.phase === 'past').slice(0, 6)],
     ].filter(g => g[2].length);
     if (!groups.length) { state('flag-checkered', 'No meets yet', 'Meets appear here once they are published.'); return; }
     const when = t => `${fmtDate(t.start_date)}${t.end_date && t.end_date !== t.start_date ? ' – ' + fmtDate(t.end_date) : ''}`;

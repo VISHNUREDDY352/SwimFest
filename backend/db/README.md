@@ -29,6 +29,7 @@ order in **Supabase → SQL Editor** (each is safe to run again).
 20. `secure_views.sql`: who may read the swimmer, organizer and reopen-request views
 21. `team_members.sql`: separate table of Owner / Co-Super Admins / Admins, kept in step with `profiles` both ways
 22. `perf_and_bulk.sql`: indexes, one-call spreadsheet import (`bulk_import_entries`), safe heat saving (`save_heats`), batch results saving (`save_results`), swimmer ID search
+23. `activity_logs.sql` (**new, not yet run on the live database**): logs sign-ups, new meets, meet status changes and payments for Super Admin → Logs. Run after `entry_approvals_and_login_logs.sql`.
 
 Staff accounts are created by signing up and then setting the role from the
 **Team** tab (or in Supabase). Never put passwords in a file here.

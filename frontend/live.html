@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="core/sf.js?v=2"></script>
-    <script src="core/icons.js?v=2"></script>
+    <script src="core/icons.js?v=3"></script>
     <script src="core/components.js?v=2"></script>
-    <script src="core/help.js?v=2"></script>
+    <script src="core/shell.js?v=4"></script>
+    <script src="core/help.js?v=6"></script>
     <title>Live timing | SwimFest</title>
     <meta name="description" content="Live race-by-race timing for SwimFest swimming meets: the heat in the water, lane by lane, and published results.">
     <link rel="stylesheet" href="styles.css?v=24">
@@ -17,8 +18,8 @@
         .lv-top { background:var(--lv-navy); color:#fff; }
         .lv-top-inner { max-width:72rem; margin:0 auto; padding:0.875rem 1rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap; }
         .lv-logo { color:#fff; text-decoration:none; font-weight:800; font-size:1.15rem; display:flex; align-items:center; gap:0.5rem; }
-        .lv-top a.lv-back { color:#cbd5e1; text-decoration:none; font-size:0.85rem; margin-left:auto; }
-        .lv-top a.lv-back:hover { color:#fff; }
+        .lv-back { display:inline-flex; align-items:center; gap:6px; color:var(--sf-brand); text-decoration:none; font-size:0.88rem; font-weight:600; margin-bottom:0.75rem; }
+        .lv-back:hover { text-decoration:underline; }
         .lv-wrap { max-width:72rem; margin:0 auto; padding:1.25rem 1rem 4rem; }
         .lv-meet { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0.5rem 1rem; margin-bottom:1rem; }
         .lv-meet h1 { margin:0; font-size:clamp(1.3rem, 3vw, 1.9rem); font-weight:800; }
@@ -70,17 +71,11 @@
         .lv-pick a span { grid-column:1; color:var(--lv-muted); font-size:.85rem; }
         .lv-pick a i, .lv-pick a .sf-icon { grid-column:2; grid-row:1 / span 2; color:var(--lv-muted); }
     </style>
-    <link rel="stylesheet" href="core/sf.css?v=6">
+    <link rel="stylesheet" href="core/sf.css?v=14">
 </head>
-<body class="lv-page">
-    <header class="lv-top">
-        <div class="lv-top-inner">
-            <a href="index.html" class="lv-logo"><i class="fas fa-swimmer"></i> SwimFest</a>
-            <a href="index.html" class="lv-back" id="lvBack"><i class="fas fa-arrow-left"></i> Meet page</a>
-        </div>
-    </header>
-
+<body class="lv-page" data-shell="public">
     <main class="lv-wrap">
+        <a href="index.html" class="lv-back" id="lvBack"><i class="fas fa-arrow-left"></i> Meet page</a>
         <div class="lv-meet">
             <div>
                 <h1 id="lvTitle" data-help="live">Live timing</h1>
@@ -103,6 +98,6 @@
     <script src="auth.js?v=16"></script>
     <script src="meetstate.js?v=1"></script>
     <script src="eventresults.js?v=3"></script>
-    <script src="live.js?v=5"></script>
+    <script src="live.js?v=6"></script>
 </body>
 </html>
