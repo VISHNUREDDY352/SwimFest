@@ -19,6 +19,17 @@ subNavTabs.forEach(tab => {
     });
 });
 
+// A link ending in #rules (or a "rule book" link on the page) opens the Rule book tab
+function openRulesTab(e) {
+    const tab = document.querySelector('.sub-nav-tab[data-tab="rules"]');
+    if (!tab) return;
+    if (e) e.preventDefault();
+    tab.click();
+    tab.scrollIntoView({ block: 'nearest' });
+}
+document.querySelectorAll('[data-open-rules]').forEach(a => a.addEventListener('click', openRulesTab));
+if (location.hash === '#rules') openRulesTab();
+
 // ===== Mobile Menu Toggle =====
 const mobileMenuBtn = document.getElementById('mobileMenuBtn');
 const mobileMenu = document.getElementById('mobileMenu');
@@ -69,11 +80,11 @@ document.addEventListener('keydown', (e) => {
     const rows = document.getElementById('evAgeRows');
     if (rows) rows.innerHTML = groups.map(([code, name, lo, hi]) => `<tr>
         <td><strong>${name} (${code})</strong></td>
-        <td>Born 01-Jan-${year - hi} to 31-Dec-${year - lo}</td>
+        <td>Born ${year - hi} or ${year - lo}</td>
         <td>${lo}–${hi} Yrs</td></tr>`).join('');
     const list = document.getElementById('evAgeRuleList');
     if (list) list.innerHTML = groups.map(([code, , lo, hi]) => `<li><strong>${code}:</strong> Born ${year - hi}–${year - lo}</li>`).join('');
-    setText('evAgeCutoff', `Cutoff date: 31 December ${year}`);
+    setText('evAgeCutoff', `Age calculated as of 31 December ${year}`);
     setText('evAgeYearText', `For ${year}:`);
   }
 
@@ -81,7 +92,7 @@ document.addEventListener('keydown', (e) => {
     const params = new URLSearchParams(location.search);
     const title = params.get('tournament');
     const id    = params.get('id');
-    if (!title && !id) return; // no param — leave the default demo content
+    if (!title && !id) { location.replace('index.html#meets'); return; } // no meet in the link: go to the meet list
 
     // Immediately blank the hardcoded default so the wrong event
     // (e.g. "Golden Non-Medalist") never flashes before the real one loads.
@@ -127,6 +138,7 @@ document.addEventListener('keydown', (e) => {
     }
     setText('evDates', `${fmtDate(t.start_date)} – ${fmtDate(t.end_date)}`);
     renderAgeRules(t);
+    if (window.SwimRuleBook) window.SwimRuleBook.render(t);
     if (t.registration_deadline) setText('evDeadline', fmtDate(t.registration_deadline));
 
     // Fees + rules
@@ -143,6 +155,16 @@ document.addEventListener('keydown', (e) => {
       const relayLine = document.getElementById('evRelayLine');
       if (relayLine) relayLine.style.display = 'none';
     }
+    // Rules and schedule tabs follow this meet's own settings
+    const cap = t.max_individual_events || 3;
+    setText('evCapRule', `${cap} individual event${cap === 1 ? '' : 's'}`);
+    document.querySelectorAll('.evCapN').forEach(el => { el.textContent = cap; });
+    const swimUp = document.getElementById('evSwimUpRule');
+    if (swimUp) swimUp.innerHTML = t.allow_swim_up
+      ? 'This meet allows <strong>Swim-Up</strong>: a swimmer may enter the next older age group instead of their own.'
+      : 'This meet enforces <strong>Single Category Only</strong>. Swim-Up is disabled. Swimmers can register only within their own age group.';
+    if (t.registration_deadline) setText('evScheduleNote', `The schedule is published after registration closes on ${fmtDate(t.registration_deadline)}.`);
+
     setText('evSwimUpLine', t.allow_swim_up
       ? 'SWIM-UP ENABLED (compete in next age group allowed)'
       : 'SINGLE CATEGORY ONLY (Swim-Up disabled for this meet)');

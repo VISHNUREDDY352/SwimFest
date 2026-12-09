@@ -11,7 +11,7 @@ let TOURNAMENT_YEAR     = new Date().getFullYear();
 let BASE_FEE            = 800;
 let RELAY_FEE           = 300;
 let PLATFORM_FEE        = 50;      // online-payment meets only (Option A)
-const MAX_INDIV_EVENTS  = 3;
+let MAX_INDIV_EVENTS    = 3;       // the meet's own race limit (max_individual_events), set in applyMeet
 
 const TOURNAMENT_NAME   = 'Select a Tournament';
 const TOURNAMENT_VENUE  = '—';
@@ -250,9 +250,11 @@ function validateStep1() {
     }
   }
 
-  const phone = $('parentContact').value.trim();
-  if (!phone) { showError($('parentContact'), 'Parent / Guardian contact is required.'); ok = false; }
-  else if (!/^[\d\s\+\-]{8,15}$/.test(phone)) { showError($('parentContact'), 'Enter a valid phone number.'); ok = false; }
+  // Indian mobile: 10 digits starting 6–9, saved as +91XXXXXXXXXX
+  const phoneDigits = $('parentContact').value.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+  const phone = '+91' + phoneDigits;
+  if (!phoneDigits) { showError($('parentContact'), 'Parent / Guardian mobile is required.'); ok = false; }
+  else if (!/^[6-9]\d{9}$/.test(phoneDigits)) { showError($('parentContact'), 'Enter a 10-digit Indian mobile number, e.g. 98765 43210.'); ok = false; }
 
   // School OR Academy validation: At least ONE is mandatory ("any one is pakka")
   const school = $('schoolName')?.value.trim() || '';
@@ -967,7 +969,7 @@ function renderSuccessReceipt() {
   const subtotal = calcSubtotal();
   let feeHtml = `
     <div class="receipt-fee-row">
-      <span>Entry fee (up to 3 races)</span>
+      <span>Entry fee (up to ${MAX_INDIV_EVENTS} races)</span>
       <span>${formatCurrency(BASE_FEE)}</span>
     </div>`;
   if (state.relaySelected) {
@@ -995,7 +997,7 @@ function renderSuccessReceipt() {
   // How to pay depends on the meet's payment option
   $('payNoteText').textContent = isOfflineMeet()
     ? 'The host collects entry fees for this meet. Pay them directly (cash, bank transfer or UPI) and keep this booking reference.'
-    : 'Online payment is coming soon. Your place is saved with payment pending; keep this booking reference.';
+    : 'What happens next: 1) the organizer checks the entry and documents, 2) we email you when it is approved, 3) pay online from My profile (Razorpay: UPI, card or net banking) to confirm the place. Keep this booking reference.';
 }
 
 // Exposed for print button in HTML
@@ -1063,11 +1065,13 @@ function applyMeet(meet) {
   BASE_FEE     = meet.reg_fee_amount   != null ? Number(meet.reg_fee_amount)   : 800;
   RELAY_FEE    = meet.relay_add_on_fee != null ? Number(meet.relay_add_on_fee) : 300;
   PLATFORM_FEE = isOfflineMeet() ? 0 : (meet.platform_fee != null ? Number(meet.platform_fee) : 50);
+  MAX_INDIV_EVENTS = Number(meet.max_individual_events) > 0 ? Number(meet.max_individual_events) : 3;
+  document.querySelectorAll('.capN').forEach(el => { el.textContent = MAX_INDIV_EVENTS; });
 
   $('tournamentName').textContent = meet.title;
   const metaEl = document.querySelector('.reg-tour-meta');
   if (metaEl) {
-    metaEl.innerHTML = `<i class="fas fa-map-marker-alt"></i> ${escHtml(state.tournamentVenue)} &nbsp;|&nbsp; <i class="fas fa-calendar-alt"></i> ${escHtml(state.tournamentDates)}`;
+    metaEl.innerHTML = `<span><i class="fas fa-map-marker-alt"></i> ${escHtml(state.tournamentVenue)}</span><span><i class="fas fa-calendar-alt"></i> ${escHtml(state.tournamentDates)}</span>`;
   }
   renderFeeLabels();
 }
@@ -1202,13 +1206,13 @@ function setBackTargets(mode) {
   if (mode === 'event') {
     // Came from the event details page → return there
     const evUrl = state.meet ? `event.html?id=${encodeURIComponent(state.meet.tournament_id)}` : 'event.html';
-    if (top)   { top.setAttribute('href', evUrl);   top.innerHTML   = '<i class="fas fa-arrow-left"></i> Back to Event'; }
-    if (step1) { step1.setAttribute('href', evUrl); step1.innerHTML = '<i class="fas fa-arrow-left"></i> Back to Details'; }
+    if (top)   { top.setAttribute('href', evUrl);   top.innerHTML   = '<i class="fas fa-arrow-left"></i> Back to meet'; }
+    if (step1) { step1.setAttribute('href', evUrl); step1.innerHTML = '<i class="fas fa-arrow-left"></i> Back to meet'; }
   } else {
     // Came via the tournament picker (hero banner / generic register)
     // → return to the picker instead of a specific event page
-    if (top)   { top.setAttribute('href', '#'); top.innerHTML = '<i class="fas fa-arrow-left"></i> Change Tournament'; top.onclick = backToPicker; }
-    if (step1) { step1.setAttribute('href', '#'); step1.innerHTML = '<i class="fas fa-arrow-left"></i> Change Tournament'; step1.onclick = backToPicker; }
+    if (top)   { top.setAttribute('href', '#'); top.innerHTML = '<i class="fas fa-arrow-left"></i> Change meet'; top.onclick = backToPicker; }
+    if (step1) { step1.setAttribute('href', '#'); step1.innerHTML = '<i class="fas fa-arrow-left"></i> Change meet'; step1.onclick = backToPicker; }
   }
 }
 
@@ -1325,10 +1329,11 @@ function prefillFromSession(session) {
   // Only prefill for swimmer/parent accounts
   const nameEl  = document.getElementById('fullName');
   const phoneEl = document.getElementById('parentContact');
-  if (nameEl && !nameEl.value && session.name && session.role === 'swimmer') {
-    nameEl.value = session.name.replace(/\s*\(Parent\)$/i, '');
-  }
+  // The swimmer's name is never pre-filled from the account: the account
+  // usually belongs to the parent, and a parent's name in the heat sheet
+  // has to be corrected by hand later.
+  void nameEl;
   if (phoneEl && !phoneEl.value && session.phone) {
-    phoneEl.value = session.phone;
+    phoneEl.value = String(session.phone).replace(/[^\d]/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
   }
 }

@@ -4,13 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="core/sf.js?v=2"></script>
-    <script src="core/icons.js?v=2"></script>
+    <script src="core/icons.js?v=3"></script>
     <script src="core/components.js?v=2"></script>
-    <script src="core/help.js?v=2"></script>
+    <script src="core/shell.js?v=4"></script>
+    <script src="core/help.js?v=6"></script>
     <title>Register — SwimFest</title>
     <link rel="stylesheet" href="styles.css?v=24">
-    <link rel="stylesheet" href="register.css?v=4">
-    <link rel="stylesheet" href="core/sf.css?v=6">
+    <link rel="stylesheet" href="register.css?v=5">
+    <link rel="stylesheet" href="core/sf.css?v=14">
 </head>
 <body>
 
@@ -95,17 +96,17 @@
             <div class="reg-stepper">
                 <div class="step-item active" id="step-indicator-1">
                     <div class="step-circle">1</div>
-                    <span class="step-label">Swimmer Profile</span>
+                    <span class="step-label">Swimmer</span>
                 </div>
                 <div class="step-connector"></div>
                 <div class="step-item" id="step-indicator-2">
                     <div class="step-circle">2</div>
-                    <span class="step-label">Select Events</span>
+                    <span class="step-label">Races</span>
                 </div>
                 <div class="step-connector"></div>
                 <div class="step-item" id="step-indicator-3">
                     <div class="step-circle">3</div>
-                    <span class="step-label">Review &amp; submit</span>
+                    <span class="step-label">Submit</span>
                 </div>
             </div>
 
@@ -114,23 +115,21 @@
                 <div class="reg-card">
                     <div class="reg-card-header">
                         <div>
-                            <h2 class="reg-step-title">Step 1 of 3: Swimmer Profile &amp; Eligibility Verification</h2>
-                            <p class="reg-step-sub">The age group is worked out from the date of birth.</p>
+                            <h2 class="reg-step-title">Who is swimming?</h2>
+                            <p class="reg-step-sub">Just the basics. We work out the age group from the date of birth.</p>
                         </div>
                     </div>
-
-                    <div class="reg-section-label">Profile Data (Auto-Filled)</div>
 
                     <div class="reg-form-grid">
                         <!-- Full Name -->
                         <div class="reg-field full-width">
-                            <label class="reg-label req">Full Name</label>
-                            <input type="text" id="fullName" class="reg-input" placeholder="Enter full name" autocomplete="name">
+                            <label class="reg-label req" for="fullName">Swimmer's full name</label>
+                            <input type="text" id="fullName" class="reg-input" placeholder="As on the birth certificate" autocomplete="off">
                         </div>
 
                         <!-- Gender -->
                         <div class="reg-field">
-                            <label class="reg-label req">Gender <span class="locked-note"><i class="fas fa-lock"></i> Locked profile field</span></label>
+                            <label class="reg-label req">Gender</label>
                             <div class="gender-toggle" id="genderToggle">
                                 <button type="button" class="gender-btn active" data-gender="Boy">
                                     <i class="fas fa-mars"></i> Boy
@@ -143,7 +142,7 @@
 
                         <!-- Date of Birth -->
                         <div class="reg-field">
-                            <label class="reg-label req">Date of Birth <span class="locked-note"><i class="fas fa-lock"></i> Locked to prevent category manipulation</span></label>
+                            <label class="reg-label req" for="dob">Date of birth</label>
                             <input type="date" id="dob" class="reg-input" max="">
                             <!-- Derived metrics -->
                             <div class="derived-metrics" id="derivedMetrics" style="display:none;">
@@ -152,59 +151,52 @@
                                 <span class="metric-pill category-pill"><i class="fas fa-tag"></i> <strong id="derivedCategory">—</strong></span>
                             </div>
                             <div class="derived-metrics ineligible-msg" id="ineligibleMsg" style="display:none;">
-                                <span class="metric-pill error-pill"><i class="fas fa-exclamation-triangle"></i> <strong>Not eligible</strong> — age does not fall within U-10 to U-16 range.</span>
+                                <span class="metric-pill error-pill"><i class="fas fa-exclamation-triangle"></i> <strong>Not eligible:</strong> this meet is for ages 8 to 15 (U-10 to U-16).</span>
                             </div>
-                        </div>
-
-                        <!-- All-India Serial No -->
-                        <div class="reg-field">
-                            <label class="reg-label">All-India / State Serial No. <span class="optional-note">Optional</span></label>
-                            <input type="text" id="serialNo" class="reg-input" placeholder="e.g. SFI-TN-2026-992">
                         </div>
 
                         <!-- Parent/Guardian Contact -->
                         <div class="reg-field">
-                            <label class="reg-label req">Parent / Guardian Contact</label>
-                            <input type="tel" id="parentContact" class="reg-input" placeholder="+91 98765 43210">
+                            <label class="reg-label req" for="parentContact">Parent's mobile</label>
+                            <div class="sf-phone"><span class="sf-phone-cc" aria-hidden="true">+91</span>
+                            <input type="tel" id="parentContact" class="reg-input" placeholder="10-digit mobile number" inputmode="numeric" autocomplete="tel-national" maxlength="14"></div>
                         </div>
 
                         <!-- School / Educational Institution (Required if no Academy selected) -->
                         <div class="reg-field">
-                            <label class="reg-label">School / Educational Institution <span class="optional-note">Required if no Academy selected</span></label>
+                            <label class="reg-label" for="schoolName">School <span class="optional-note">or pick an academy</span></label>
                             <input type="text" id="schoolName" class="reg-input" placeholder="e.g. St. Bede's Higher Secondary School">
-                        </div>
-
-                        <!-- Nationality -->
-                        <div class="reg-field">
-                            <label class="reg-label req">Nationality</label>
-                            <select id="nationality" class="reg-select">
-                                <option value="Indian" selected>Indian</option>
-                                <option value="NRI / Overseas Indian">NRI / Overseas Indian</option>
-                                <option value="Foreign National">Foreign National</option>
-                            </select>
                         </div>
 
                         <!-- Affiliated Academy -->
                         <div class="reg-field">
-                            <label class="reg-label">Affiliated Academy <span class="optional-note">Required if no School entered</span></label>
+                            <label class="reg-label" for="affiliatedAcademy">Academy <span class="optional-note">or enter a school</span></label>
                             <select id="affiliatedAcademy" class="reg-select">
-                                <option value="">None / Unattached</option>
+                                <option value="">No academy</option>
                                 <!-- Populated dynamically from Academy Master (Rule 6.2) -->
                             </select>
                         </div>
 
+                    </div>
+                    <details class="reg-more">
+                        <summary><i class="fas fa-plus-circle"></i> More details <span class="optional-note">optional: coach, serial no., blood group</span></summary>
+                        <div class="reg-form-grid">
                         <!-- Assigned Coach (filtered by academy — Rule 6.2) -->
                         <div class="reg-field">
-                            <label class="reg-label">Assigned Coach <span class="optional-note">Default: None / Self-Coached</span></label>
+                            <label class="reg-label" for="assignedCoach">Coach</label>
                             <select id="assignedCoach" class="reg-select">
                                 <option value="">None / Self-Coached</option>
                                 <!-- Filtered dynamically when academy is selected -->
                             </select>
                         </div>
-
+                        <!-- All-India Serial No -->
+                        <div class="reg-field">
+                            <label class="reg-label" for="serialNo">SFI / state serial no.</label>
+                            <input type="text" id="serialNo" class="reg-input" placeholder="e.g. SFI-TN-2026-992">
+                        </div>
                         <!-- Blood Group -->
                         <div class="reg-field">
-                            <label class="reg-label">Blood Group <span class="optional-note">Optional</span></label>
+                            <label class="reg-label" for="bloodGroup">Blood group</label>
                             <select id="bloodGroup" class="reg-select">
                                 <option value="">Select Blood Group</option>
                                 <option value="A+">A+</option>
@@ -217,18 +209,27 @@
                                 <option value="AB-">AB-</option>
                             </select>
                         </div>
-
                         <!-- Govt ID / Aadhaar Ref -->
                         <div class="reg-field">
-                            <label class="reg-label">Aadhaar / Govt ID Ref (Last 4 Digits) <span class="optional-note">Optional</span></label>
-                            <input type="text" id="idRef" class="reg-input" placeholder="e.g. 4321" maxlength="12">
+                            <label class="reg-label" for="idRef">Aadhaar, last 4 digits</label>
+                            <input type="text" id="idRef" class="reg-input" placeholder="e.g. 4321" maxlength="4" inputmode="numeric">
                         </div>
-                    </div>
+                        <!-- Nationality -->
+                        <div class="reg-field">
+                            <label class="reg-label" for="nationality">Nationality</label>
+                            <select id="nationality" class="reg-select">
+                                <option value="Indian" selected>Indian</option>
+                                <option value="NRI / Overseas Indian">NRI / Overseas Indian</option>
+                                <option value="Foreign National">Foreign National</option>
+                            </select>
+                        </div>
+                        </div>
+                    </details>
 
                     <div class="reg-actions">
-                        <a href="event.html" class="btn-reg btn-reg-ghost" id="backStep1"><i class="fas fa-arrow-left"></i> Back to Details</a>
+                        <a href="event.html" class="btn-reg btn-reg-ghost" id="backStep1"><i class="fas fa-arrow-left"></i> Back to meet</a>
                         <button type="button" class="btn-reg btn-reg-primary" id="step1Next">
-                            Continue to Events <i class="fas fa-arrow-right"></i>
+                            Next: choose races <i class="fas fa-arrow-right"></i>
                         </button>
                     </div>
                 </div>
@@ -239,11 +240,11 @@
                 <div class="reg-card">
                     <div class="reg-card-header">
                         <div>
-                            <h2 class="reg-step-title">Step 2 of 3: Select Events</h2>
+                            <h2 class="reg-step-title">Pick the races</h2>
                             <div class="swimmer-tag-row" id="swimmerTagRow">
                                 <span class="swimmer-tag gender-tag" id="tagGender">BOYS</span>
                                 <span class="swimmer-tag cat-tag" id="tagCategory">CATEGORY: U-12</span>
-                                <span class="swimmer-tag info-tag">Gender-locked &amp; age-filtered event grid</span>
+                                <span class="swimmer-tag info-tag">Only races for this age group are shown</span>
                             </div>
                         </div>
                     </div>
@@ -251,13 +252,13 @@
                     <!-- Package Banner -->
                     <div class="package-banner">
                         <i class="fas fa-info-circle"></i>
-                        Entry fee for this meet is <strong id="pkgFee">₹800.00</strong>. It covers up to <strong>3 individual races</strong><span id="pkgImNote"> plus the optional Individual Medley</span>. Relays are charged separately.
+                        Entry fee for this meet is <strong id="pkgFee">₹800.00</strong>. It covers up to <strong><span class="capN">3</span> individual races</strong><span id="pkgImNote"> plus the optional Individual Medley</span>. Relays are charged separately.
                     </div>
 
                     <!-- Individual Events -->
                     <div class="reg-section-label">
-                        Individual Events
-                        <span class="event-counter" id="eventCounter">0 / 3 selected</span>
+                        Races
+                        <span class="event-counter" id="eventCounter">0 / <span class="capN">3</span> selected</span>
                     </div>
 
                     <div class="events-list" id="eventsList">
@@ -265,7 +266,7 @@
                     </div>
 
                     <!-- Individual Medley -->
-                    <div class="reg-section-label" id="imSection">Individual Medley (IM) Option</div>
+                    <div class="reg-section-label" id="imSection">Individual Medley</div>
                     <div class="events-list" id="imList">
                         <div class="event-row im-row" id="imRow">
                             <label class="event-check-label">
@@ -282,7 +283,7 @@
                     </div>
 
                     <!-- Relay Add-On -->
-                    <div class="reg-section-label" id="relaySection">Relay Add-On Entry <span class="billed-sep-tag">Billed Separately</span></div>
+                    <div class="reg-section-label" id="relaySection">Relay <span class="billed-sep-tag">extra fee</span></div>
                     <div class="events-list" id="relayList">
                         <div class="event-row relay-row">
                             <label class="event-check-label">
@@ -297,9 +298,9 @@
 
                     <!-- Summary Calculation -->
                     <div class="fee-summary" id="feeSummary">
-                        <div class="fee-summary-title">Summary Calculation</div>
+                        <div class="fee-summary-title">Fee so far</div>
                         <div class="fee-row">
-                            <span>Entry fee (up to 3 races)</span>
+                            <span>Entry fee (up to <span class="capN">3</span> races)</span>
                             <span id="sumBaseFee">₹800.00</span>
                         </div>
                         <div class="fee-row" id="relayFeeRow" style="display:none;">
@@ -308,15 +309,15 @@
                         </div>
                         <div class="fee-divider"></div>
                         <div class="fee-row fee-total">
-                            <span>Subtotal Payable</span>
+                            <span>Total before platform fee</span>
                             <span id="totalAmount">₹800.00</span>
                         </div>
                     </div>
 
                     <div class="reg-actions">
-                        <button type="button" class="btn-reg btn-reg-ghost" id="step2Back"><i class="fas fa-arrow-left"></i> Back to Profile</button>
+                        <button type="button" class="btn-reg btn-reg-ghost" id="step2Back"><i class="fas fa-arrow-left"></i> Back</button>
                         <button type="button" class="btn-reg btn-reg-primary" id="step2Next">
-                            Proceed to Checkout <i class="fas fa-arrow-right"></i>
+                            Next: review <i class="fas fa-arrow-right"></i>
                         </button>
                     </div>
                 </div>
@@ -329,7 +330,7 @@
                 <div class="step3-title-row">
                     <div>
                         <p class="reg-step-eyebrow">Step 3 of 3</p>
-                        <h2 class="step3-heading">Review and submit</h2>
+                        <h2 class="step3-heading">Check and submit</h2>
                     </div>
                     
                 </div>
@@ -337,7 +338,7 @@
                 <!-- A. Booking Summary Header -->
                 <div class="booking-summary-card" id="bookingSummaryCard">
                     <div class="booking-summary-header">
-                        <i class="fas fa-clipboard-list"></i> Booking Summary
+                        <i class="fas fa-clipboard-list"></i> Entry details
                     </div>
                     <div class="booking-summary-grid">
                         <div class="bs-cell">
@@ -361,26 +362,26 @@
                 <!-- B. Itemized Cart Breakdown -->
                 <div class="cart-card">
                     <div class="cart-card-header">
-                        <span><i class="fas fa-shopping-cart"></i> Itemized Cart Breakdown</span>
-                        <span class="cart-slots-badge" id="cartSlotsBadge">0 of 3 events used</span>
+                        <span><i class="fas fa-receipt"></i> What you'll pay</span>
+                        <span class="cart-slots-badge" id="cartSlotsBadge">0 of <span class="capN">3</span> events used</span>
                     </div>
 
                     <!-- Selected individual events (numbered) -->
-                    <div class="cart-section-label">Selected Individual Events <span class="cart-section-note">(Up to 3 included in registration fee)</span></div>
+                    <div class="cart-section-label">Races</div>
                     <div id="cartEventsList"></div>
 
                     <!-- Fee lines -->
                     <div class="cart-fee-block">
                         <div class="cart-fee-row">
                             <div>
-                                <div class="cart-fee-name">Swimmer Registration Package Fee</div>
-                                <div class="cart-fee-sub">Covers up to 3 races</div>
+                                <div class="cart-fee-name">Entry fee</div>
+                                <div class="cart-fee-sub">Covers up to <span class="capN">3</span> races</div>
                             </div>
                             <div class="cart-fee-amount" id="cartBaseFee">₹800.00</div>
                         </div>
                         <div class="cart-fee-row" id="cartRelayRow" style="display:none;">
                             <div>
-                                <div class="cart-fee-name">Optional Relay Add-On</div>
+                                <div class="cart-fee-name">Relay</div>
                                 <div class="cart-fee-sub" id="cartRelaySub">Boys 4×50m Relay</div>
                             </div>
                             <div class="cart-fee-amount" id="cartRelayFee">₹300.00</div>
@@ -408,7 +409,7 @@
                 <!-- B2. Mandatory documents (uploaded to private storage) -->
                 <div class="declarations-card" id="docsCard">
                     <div class="declarations-header">
-                        <span><i class="fas fa-id-card"></i> Mandatory Documents</span>
+                        <span><i class="fas fa-id-card"></i> Documents</span>
                         <span class="declarations-req-tag">Both Required</span>
                     </div>
                     <div class="doc-upload-list">
@@ -441,7 +442,7 @@
                 <!-- C. Mandatory Declarations & Parent Consent -->
                 <div class="declarations-card">
                     <div class="declarations-header">
-                        <span><i class="fas fa-file-signature"></i> Mandatory Declarations &amp; Parent Consent</span>
+                        <span><i class="fas fa-file-signature"></i> Parent's declaration</span>
                         <span class="declarations-req-tag">All Required</span>
                     </div>
                     <div class="declarations-list">
@@ -453,12 +454,12 @@
                         <label class="declaration-item" id="decl2-label">
                             <input type="checkbox" class="decl-checkbox" id="decl2" data-decl="2">
                             <span class="decl-box"></span>
-                            <span class="decl-text">I agree to the Tournament Rules, Regulations, and Eligibility Terms.</span>
+                            <span class="decl-text">I agree to the Tournament Rules, Regulations, and Eligibility Terms and the <a href="legal.html#terms" target="_blank" rel="noopener">Terms of Service</a>.</span>
                         </label>
                         <label class="declaration-item" id="decl3-label">
                             <input type="checkbox" class="decl-checkbox" id="decl3" data-decl="3">
                             <span class="decl-box"></span>
-                            <span class="decl-text">I accept the Refund, Cancellation, and Event Postponement Policy.</span>
+                            <span class="decl-text">I accept the <a href="legal.html#refund" target="_blank" rel="noopener">Refund, Cancellation, and Event Postponement Policy</a>.</span>
                         </label>
                         <label class="declaration-item" id="decl4-label">
                             <input type="checkbox" class="decl-checkbox" id="decl4" data-decl="4">
@@ -572,7 +573,7 @@
                 <button class="modal-close" id="subCapClose"><i class="fas fa-times"></i></button>
             </div>
             <div class="modal-body">
-                <p id="subCapMsg">Your entry fee includes up to 3 individual races. You have currently selected <strong id="subCapCount">1</strong> event(s). Would you like to select more or proceed?</p>
+                <p id="subCapMsg">Your entry fee includes up to <span class="capN">3</span> individual races. You have currently selected <strong id="subCapCount">1</strong> event(s). Would you like to select more or proceed?</p>
             </div>
             <div class="modal-footer">
                 <button class="btn-reg btn-reg-ghost" id="subCapGoBack">Select More Events</button>
@@ -587,6 +588,6 @@
     <script src="auth.js?v=16"></script>
     <script src="events.js?v=1"></script>
     <script src="swimmerdocs.js?v=1"></script>
-    <script src="register.js?v=12"></script>
+    <script src="register.js?v=15"></script>
 </body>
 </html>

@@ -4,13 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="core/sf.js?v=2"></script>
-    <script src="core/icons.js?v=2"></script>
+    <script src="core/icons.js?v=3"></script>
     <script src="core/components.js?v=2"></script>
-    <script src="core/help.js?v=2"></script>
+    <script src="core/shell.js?v=4"></script>
+    <script src="core/help.js?v=6"></script>
     <title>Golden Non-Medalist Swimming Championship 2026 | SwimFest</title>
     <link rel="stylesheet" href="styles.css?v=24">
-    <link rel="stylesheet" href="event.css?v=5">
-    <link rel="stylesheet" href="core/sf.css?v=6">
+    <link rel="stylesheet" href="event.css?v=6">
+    <link rel="stylesheet" href="rulebook.css?v=3">
+    <link rel="stylesheet" href="core/sf.css?v=14">
 </head>
 <body>
     <!-- Sticky Navigation Header -->
@@ -64,7 +66,7 @@
     <nav class="event-sub-nav" id="eventSubNav">
         <div class="sub-nav-container">
             <button class="sub-nav-tab active" data-tab="description">Description</button>
-            <button class="sub-nav-tab" data-tab="rules">Rules & Regulation</button>
+            <button class="sub-nav-tab" data-tab="rules"><i class="fas fa-book"></i> Rule book</button>
             <button class="sub-nav-tab" data-tab="schedule">Schedule</button>
             <button class="sub-nav-tab" data-tab="results">Results</button>
         </div>
@@ -130,6 +132,7 @@
                         </thead>
                         <tbody id="evAgeRows"></tbody>
                     </table>
+                    <p class="detail-note" style="margin-top:12px;"><a href="#rules" data-open-rules><i class="fas fa-book"></i> Read the full rule book</a></p>
                 </div>
 
                 <!-- Non-Medalist Eligibility Guidelines -->
@@ -155,7 +158,7 @@
                 <div class="event-detail-card">
                     <h2 class="detail-card-title"><i class="fas fa-rupee-sign"></i> Registration & Fee Structure</h2>
                     <ul class="fee-list">
-                        <li><strong>Individual Fee:</strong> <span id="evFeeLine">₹800</span> for 3 events (Max 3 Individual Events)</li>
+                        <li><strong>Individual Fee:</strong> <span id="evFeeLine">₹800</span> covers up to <span class="evCapN">3</span> individual races</li>
                         <li id="evRelayLine"><strong>Relay Add-On:</strong> <span id="evRelayFee">—</span> per team entry (Billed separately)</li>
                         <li><strong>Swim-Up Policy:</strong> <span id="evSwimUpLine">SINGLE CATEGORY ONLY (Swim-Up Disabled for this meet)</span></li>
                     </ul>
@@ -172,43 +175,16 @@
                 </div>
             </div>
 
-            <!-- Tab: Rules & Regulation -->
+            <!-- Tab: Rule book (rulebook.js fills it from this meet's settings) -->
             <div class="tab-content" id="tab-rules">
-                <div class="event-detail-card">
-                    <h2 class="detail-card-title"><i class="fas fa-gavel"></i> Rules & Regulation</h2>
-                    <div class="rules-section">
-                        <h3>Rule 1: Age Cutoff Engine</h3>
-                        <p>Age is calculated strictly as of <strong>December 31st of the competition year</strong>. <span id="evAgeYearText"></span></p>
-                        <ul id="evAgeRuleList"></ul>
-                    </div>
-                    <div class="rules-section">
-                        <h3>Rule 2: Non-Medalist Enforcement</h3>
-                        <ul>
-                            <li><strong>Individual Medalist Exclusion:</strong> Swimmers with individual medal records at recognized State, Zonal, National, or School Board meets are barred from entry.</li>
-                            <li><strong>Relay Exception:</strong> Swimmers who have won medals <em>only</em> in team relay events remain fully eligible.</li>
-                            <li><strong>Single Institution Rule:</strong> Swimmers are restricted to entering under <strong>one entity</strong> (either School OR Academy/Club). Dual representation is blocked.</li>
-                        </ul>
-                    </div>
-                    <div class="rules-section">
-                        <h3>Rule 3: Event Capping</h3>
-                        <ul>
-                            <li>Maximum <strong>3 individual events</strong> per swimmer.</li>
-                            <li>Relay entries are billed as optional add-on fees separate from individual event fees.</li>
-                            <li>If both 50m and 100m of the same stroke are selected, they count as <strong>2 separate events</strong> toward the 3-event cap.</li>
-                        </ul>
-                    </div>
-                    <div class="rules-section">
-                        <h3>Rule 4: Swim-Up Policy</h3>
-                        <p>This meet enforces <strong>Single Category Only</strong>. Swim-Up is disabled. Swimmers can register only within their exact auto-derived age group.</p>
-                    </div>
-                </div>
+                <div id="ruleBook" aria-label="Rule book"></div>
             </div>
 
             <!-- Tab: Schedule -->
             <div class="tab-content" id="tab-schedule">
                 <div class="event-detail-card">
                     <h2 class="detail-card-title"><i class="fas fa-calendar-day"></i> Event Schedule</h2>
-                    <p class="detail-note">Schedule will be published after registration closes on 30th September 2026.</p>
+                    <p class="detail-note" id="evScheduleNote">The schedule is published after registration closes.</p>
                     <div class="schedule-placeholder">
                         <i class="fas fa-hourglass-half"></i>
                         <p>Heat sheets and lane assignments will be available for download 48 hours before the event.</p>
@@ -248,7 +224,7 @@
                     </table>
                 </div>
                 <div class="sidebar-fee-info">
-                    <p><strong>Base Fee:</strong> <span id="evBaseFee">₹800</span> (Up to 3 Events)</p>
+                    <p><strong>Base Fee:</strong> <span id="evBaseFee">₹800</span> (up to <span class="evCapN">3</span> races)</p>
                     <p><strong>Relay Add-On:</strong> <span id="evRelayFeeSidebar">—</span> per team</p>
                 </div>
                 <a href="register.html?from=event" class="btn-register-tournament" id="evRegisterBtn">
@@ -307,6 +283,7 @@
     <script src="auth.js?v=16"></script>
     <script src="meetstate.js?v=1"></script>
     <script src="eventresults.js?v=3"></script>
-    <script src="event.js?v=11"></script>
+    <script src="rulebook.js?v=3"></script>
+    <script src="event.js?v=15"></script>
 </body>
 </html>

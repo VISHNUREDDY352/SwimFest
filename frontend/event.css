@@ -620,3 +620,14 @@ html, body { overflow-x: hidden; max-width: 100%; }
 /* Organizer-uploaded meet poster */
 .event-poster { display: block; width: 100%; max-height: 22rem; object-fit: cover; border-radius: 12px; margin-bottom: 1rem; }
 .event-poster[hidden] { display: none; }
+
+/* ===== Phones and small tablets (the sticky Register bar shows up to 900px) ===== */
+@media (max-width: 900px) {
+    .sub-nav-container { padding: 0 6px; gap: 0; }
+    .sub-nav-tab { flex: 1 0 auto; padding: 12px 10px; font-size: 0.8rem; }
+    .sub-nav-tab .sf-icon, .sub-nav-tab i { display: none; }
+    /* The sticky bar at the bottom already has Register Now */
+    .event-bottom-nav { padding: 12px 16px 84px; }
+    .event-bottom-nav .btn-continue { display: none; }
+    .event-bottom-nav .btn-back { width: 100%; justify-content: center; }
+}

@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="core/sf.js?v=2"></script>
-    <script src="core/icons.js?v=2"></script>
+    <script src="core/icons.js?v=3"></script>
     <script src="core/components.js?v=2"></script>
-    <script src="core/help.js?v=2"></script>
+    <script src="core/help.js?v=6"></script>
     <title>Login — SwimFest</title>
     <link rel="stylesheet" href="styles.css?v=24">
     <link rel="stylesheet" href="login.css?v=2">
-    <link rel="stylesheet" href="core/sf.css?v=6">
+    <link rel="stylesheet" href="core/sf.css?v=14">
 </head>
 <body class="login-body">
 
@@ -52,10 +52,10 @@
                     <p class="login-form-sub">Sign in — you'll be taken to the right place automatically.</p>
 
                     <div class="login-field">
-                        <label class="login-label">Email / Username</label>
+                        <label class="login-label" for="loginEmail">Email address</label>
                         <div class="login-input-wrap">
                             <i class="fas fa-envelope"></i>
-                            <input type="text" id="loginEmail" class="login-input" placeholder="you@example.com" autocomplete="username">
+                            <input type="email" id="loginEmail" class="login-input" placeholder="yourname@gmail.com" autocomplete="username" inputmode="email">
                         </div>
                         <div class="login-error" id="loginEmailErr"></div>
                     </div>
@@ -99,7 +99,7 @@
                         <label class="login-label" for="forgotEmail">Email</label>
                         <div class="login-input-wrap">
                             <i class="fas fa-envelope"></i>
-                            <input type="email" id="forgotEmail" class="login-input" placeholder="you@example.com" autocomplete="email">
+                            <input type="email" id="forgotEmail" class="login-input" placeholder="yourname@gmail.com" autocomplete="email" inputmode="email">
                         </div>
                         <div class="login-error" id="forgotEmailErr"></div>
                     </div>
@@ -162,7 +162,7 @@
                     </div>
 
                     <div class="login-field">
-                        <label class="login-label" id="signupNameLabel">Full Name</label>
+                        <label class="login-label" id="signupNameLabel" for="signupName">Full name</label>
                         <div class="login-input-wrap">
                             <i class="fas fa-user"></i>
                             <input type="text" id="signupName" class="login-input" placeholder="Your full name">
@@ -171,20 +171,21 @@
                     </div>
 
                     <div class="login-field">
-                        <label class="login-label">Email</label>
+                        <label class="login-label" for="signupEmail">Email address</label>
                         <div class="login-input-wrap">
                             <i class="fas fa-envelope"></i>
-                            <input type="email" id="signupEmail" class="login-input" placeholder="you@example.com">
+                            <input type="email" id="signupEmail" class="login-input" placeholder="yourname@gmail.com" autocomplete="email" inputmode="email">
                         </div>
                         <div class="login-error" id="signupEmailErr"></div>
                     </div>
 
                     <div class="login-field">
-                        <label class="login-label" id="signupPhoneLabel">Phone (Parent / Guardian)</label>
-                        <div class="login-input-wrap">
-                            <i class="fas fa-phone"></i>
-                            <input type="tel" id="signupPhone" class="login-input" placeholder="+91 98765 43210">
+                        <label class="login-label" id="signupPhoneLabel" for="signupPhone">Phone (Parent / Guardian)</label>
+                        <div class="login-input-wrap sf-phone">
+                            <span class="sf-phone-cc" aria-hidden="true">+91</span>
+                            <input type="tel" id="signupPhone" class="login-input" placeholder="10-digit mobile number" inputmode="numeric" autocomplete="tel-national" maxlength="14" aria-describedby="signupPhoneHint">
                         </div>
+                        <div class="sf-hint" id="signupPhoneHint">We use this for race-day updates and payment receipts.</div>
                         <div class="login-error" id="signupPhoneErr"></div>
                     </div>
 
@@ -223,10 +224,10 @@
                     </div>
 
                     <div class="login-field">
-                        <label class="login-label">Password</label>
+                        <label class="login-label" for="signupPassword">Password</label>
                         <div class="login-input-wrap">
                             <i class="fas fa-lock"></i>
-                            <input type="password" id="signupPassword" class="login-input" placeholder="Create a password (min 6 chars)">
+                            <input type="password" autocomplete="new-password" id="signupPassword" class="login-input" placeholder="Create a password (min 6 chars)">
                             <button type="button" class="login-eye" onclick="togglePassword('signupPassword', this)"><i class="fas fa-eye"></i></button>
                         </div>
                         <div class="login-error" id="signupPasswordErr"></div>
@@ -234,7 +235,7 @@
 
                     <label class="login-terms">
                         <input type="checkbox" id="agreeTerms">
-                        <span>I agree to the <a href="#" onclick="return false;">Terms of Service</a> and <a href="#" onclick="return false;">Privacy Policy</a> (DPDP Act 2023 consent).</span>
+                        <span>I agree to the <a href="legal.html#terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="legal.html#privacy" target="_blank" rel="noopener">Privacy Policy</a>, and as parent or guardian I consent to SwimFest using my swimmer's details to run their entries (DPDP Act 2023).</span>
                     </label>
                     <div class="login-error" id="signupTermsErr"></div>
 
@@ -253,6 +254,6 @@
     <script src="datepicker.js?v=3"></script>
     <script src="supabase.js?v=7"></script>
     <script src="auth.js?v=16"></script>
-    <script src="login.js?v=9"></script>
+    <script src="login.js?v=10"></script>
 </body>
 </html>

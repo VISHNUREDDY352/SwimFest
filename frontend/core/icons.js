@@ -154,7 +154,7 @@
     ban: 'ban', 'box-archive': 'archive', phone: 'phone', tag: 'tag', image: 'image', database: 'database',
     gavel: 'gavel', robot: 'bot', 'birthday-cake': 'cake', venus: 'gender', mars: 'gender',
     keyboard: 'keyboard', plug: 'plug', ellipsis: 'dots', circle: 'circle', 'ruler-combined': 'columns',
-    'chalkboard-teacher': 'teacher', 'chalkboard-user': 'teacher', book: 'book',
+    'chalkboard-teacher': 'teacher', 'chalkboard-user': 'teacher', book: 'book', 'book-open': 'book', 'align-left': 'list', receipt: 'file',
   };
 
   const SPIN = /\b(fa-spin|fa-pulse)\b/;

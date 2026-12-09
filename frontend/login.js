@@ -241,7 +241,8 @@ window.handleLogin = async function(e) {
   const pass  = $('loginPassword').value;
   let ok = true;
 
-  if (!email) { showError('loginEmail', 'Email or username is required.'); ok = false; }
+  if (!email) { showError('loginEmail', 'Email address is required.'); ok = false; }
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('loginEmail', 'Enter the email address you signed up with, e.g. yourname@gmail.com.'); ok = false; }
   if (!pass)  { showError('loginPassword', 'Password is required.'); ok = false; }
   if (!ok) return;
 
@@ -310,7 +311,9 @@ window.handleSignup = async function(e) {
 
   const name  = $('signupName').value.trim();
   const email = $('signupEmail').value.trim();
-  const phone = $('signupPhone').value.trim();
+  // Indian mobile: 10 digits starting 6–9, saved as +91XXXXXXXXXX
+  const digits = $('signupPhone').value.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+  const phone = '+91' + digits;
   const dob   = $('signupDob').value;
   const pass  = $('signupPassword').value;
   const terms = $('agreeTerms').checked;
@@ -319,8 +322,8 @@ window.handleSignup = async function(e) {
   if (!name)  { showError('signupName', 'Full name is required.'); ok = false; }
   if (!email) { showError('signupEmail', 'Email is required.'); ok = false; }
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('signupEmail', 'Enter a valid email.'); ok = false; }
-  if (!phone) { showError('signupPhone', 'Phone number is required.'); ok = false; }
-  else if (!/^[\d\s\+\-]{8,15}$/.test(phone)) { showError('signupPhone', 'Enter a valid phone number.'); ok = false; }
+  if (!digits) { showError('signupPhone', 'Phone number is required.'); ok = false; }
+  else if (!/^[6-9]\d{9}$/.test(digits)) { showError('signupPhone', 'Enter a 10-digit Indian mobile number, e.g. 98765 43210.'); ok = false; }
   const isOrg = accountType === 'organizer';
   if (isOrg) {
     // Organizer path: require org name, skip swimmer DOB/gender checks
@@ -514,6 +517,8 @@ function showReasonBanner() {
 // with the Organizer account type pre-selected.
 function applyPreselectFromUrl() {
   const params = new URLSearchParams(window.location.search);
+  // "Create a free account" links (?as=swimmer) open the Sign Up tab as a parent
+  if (params.get('as') === 'swimmer') { if (typeof switchTab === 'function') switchTab('signup'); return; }
   if (params.get('as') !== 'organizer') return;
   // Switch to the signup tab
   if (typeof switchTab === 'function') switchTab('signup');

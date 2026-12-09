@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="core/sf.js?v=2"></script>
-    <script src="core/icons.js?v=2"></script>
+    <script src="core/icons.js?v=3"></script>
     <script src="core/components.js?v=2"></script>
-    <script src="core/help.js?v=2"></script>
+    <script src="core/help.js?v=6"></script>
     <title>Choose Your Space — SwimFest</title>
     <link rel="stylesheet" href="styles.css?v=24">
     <style>
@@ -16,7 +16,10 @@
             align-items: center;
             justify-content: center;
             padding: 40px 20px;
-            background: linear-gradient(135deg, #0057FF 0%, #0077b6 55%, #00b4d8 100%);
+            background:
+                radial-gradient(640px 320px at 92% -10%, rgba(6, 182, 212, .34), transparent 62%),
+                radial-gradient(560px 360px at 0% 110%, rgba(0, 87, 217, .5), transparent 62%),
+                linear-gradient(180deg, #08204a 0%, #061631 100%);
         }
         .cr-wrap { width: 100%; max-width: 720px; text-align: center; color: #fff; }
         .cr-logo { font-size: 1.6rem; font-weight: 800; margin-bottom: 8px; display: inline-flex; align-items: center; gap: 10px; }
@@ -56,7 +59,7 @@
             .cr-title { font-size: 1.5rem; }
         }
     </style>
-    <link rel="stylesheet" href="core/sf.css?v=6">
+    <link rel="stylesheet" href="core/sf.css?v=14">
 </head>
 <body data-no-back>
     <main class="cr-page">

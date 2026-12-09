@@ -382,7 +382,12 @@ function renderTable(list) {
       ? `<th scope="col"${sort.key === key ? ` aria-sort="${sort.dir > 0 ? 'ascending' : 'descending'}"` : ''}><button type="button" class="sf-sort" data-sort="${key}">${escHtml(label)}
           <i class="fas fa-${sort.key === key ? (sort.dir > 0 ? 'arrow-up' : 'arrow-down') : 'sort'} dir-sort" aria-hidden="true"></i></button></th>`
       : '<th><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Open</span></th>').join('')}</tr></thead>
-    <tbody>${rows.map(r => `<tr>${cols.map(c => `<td data-label="${escHtml(c[1])}">${c[3](r)}</td>`).join('')}</tr>`).join('')}</tbody>
+    <tbody>${rows.map(r => `<tr>${cols.map(c => {
+      const html = c[3](r);
+      // Nothing known ("—"): hidden on phones so cards stay short
+      const empty = c[1] && !String(html).replace(/<[^>]*>/g, '').replace(/[—\s]/g, '');
+      return `<td data-label="${escHtml(c[1])}"${empty ? ' class="is-empty"' : ''}>${html}</td>`;
+    }).join('')}</tr>`).join('')}</tbody>
   </table>`;
 }
 

@@ -1964,3 +1964,29 @@
 @media (max-width: 600px) {
     .reg-picker-grid { grid-template-columns: 1fr; }
 }
+
+/* ===== Simpler form: optional fields tucked away ===== */
+.reg-more { margin: 18px 0 4px; border: 1px dashed var(--sf-line, #d6deea); border-radius: 14px; background: var(--sf-subtle); }
+.reg-more > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 14px 16px;
+  font-weight: 650; color: var(--sf-brand, #0057d9); border-radius: 14px; }
+.reg-more > summary::-webkit-details-marker { display: none; }
+.reg-more > summary:hover { background: rgba(0, 87, 217, .05); }
+.reg-more[open] > summary { border-bottom: 1px dashed var(--sf-line, #d6deea); border-radius: 14px 14px 0 0; }
+.reg-more[open] > summary .sf-icon, .reg-more[open] > summary i { transform: rotate(45deg); }
+.reg-more > summary .sf-icon, .reg-more > summary i { transition: transform .15s ease; }
+.reg-more > .reg-form-grid { padding: 16px; }
+
+/* ===== Meet banner: same navy look as the homepage ===== */
+.reg-tournament-banner { background: var(--sf-hero-bg) !important; border-bottom: 0; color: #fff; }
+.reg-tournament-inner { padding: 26px 24px 30px; align-items: flex-end; }
+.reg-tournament-info { flex-direction: column; align-items: flex-start; gap: 6px; }
+.reg-tour-label { color: #7dd3fc; text-transform: uppercase; letter-spacing: .08em; font-size: .74rem; font-weight: 750; }
+.reg-tour-name { color: #fff; font-size: clamp(1.3rem, 3vw, 1.75rem); font-weight: 850; letter-spacing: -.02em; line-height: 1.15; }
+.reg-tour-meta { color: #c6d3e8; font-size: .88rem; }
+.reg-tour-meta i, .reg-tour-meta .sf-icon { color: #7dd3fc; }
+.reg-tour-back { color: #fff !important; border: 1px solid rgba(255, 255, 255, .35); border-radius: 999px; padding: 8px 14px; white-space: nowrap; }
+.reg-tour-back:hover { background: rgba(255, 255, 255, .12); }
+.reg-page { background: var(--sf-bg); }
+.reg-tour-meta { flex-wrap: wrap; gap: 4px 16px; }
+.reg-tour-meta > span { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 640px) { .reg-tournament-inner { flex-direction: column; align-items: flex-start; } }

@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="core/sf.js?v=2"></script>
-    <script src="core/icons.js?v=2"></script>
+    <script src="core/icons.js?v=3"></script>
     <script src="core/components.js?v=2"></script>
-    <script src="core/help.js?v=5"></script>
+    <script src="core/help.js?v=6"></script>
     <title>Super Admin Console — SwimFest</title>
     <script src="guard.js?v=5" data-roles="super_admin"></script>
     <link rel="stylesheet" href="styles.css?v=24">
@@ -354,7 +354,7 @@
         .sa-btn-review { display:inline-flex; align-items:center; gap:0.375rem; height:2.125rem; padding:0 0.75rem; background:#e0f2fe; color:#075985; border-radius:0.5rem; font-size:0.8rem; font-weight:600; text-decoration:none; margin-right:0.25rem; }
         .sa-btn-review:hover { background:#bae6fd; color:#075985; }
     </style>
-    <link rel="stylesheet" href="core/sf.css?v=6">
+    <link rel="stylesheet" href="core/sf.css?v=14">
 </head>
 <body class="sa-body" data-no-back>
 <div class="sa-shell" id="saShell">
@@ -607,38 +607,36 @@
                 </section>
             </div>
 
-            <!-- LOGS: every sign-in (login_logs), Super Admins only -->
+            <!-- LOGS: one card per event and one per person (salogs.js) -->
             <div class="sa-tab-panel" id="panel-logs" data-tab-panel="logs" data-title="Logs">
-                <section class="sf-section" aria-label="Sign-in log">
-                    <div class="sf-toolbar">
-                        <div class="sf-search">
-                            <i class="fas fa-search"></i>
-                            <input type="search" id="logSearch" class="sf-input" placeholder="Search by name or email" aria-label="Search sign-ins">
-                        </div>
-                        <select class="sf-select" id="logRole" style="width:auto" aria-label="Role">
-                            <option value="">Everyone</option>
-                            <option value="swimmer">Parents &amp; swimmers</option>
-                            <option value="organizer">Organizers</option>
-                            <option value="event_manager">Admins</option>
-                            <option value="super_admin">Super Admins</option>
-                        </select>
-                        <select class="sf-select" id="logRange" style="width:auto" aria-label="Time period">
-                            <option value="1">Today</option>
-                            <option value="7" selected>Last 7 days</option>
-                            <option value="30">Last 30 days</option>
-                            <option value="365">Last year</option>
-                        </select>
-                        <button type="button" class="sf-btn" id="logExport"><i class="fas fa-file-export"></i> Download CSV</button>
-                        <span class="sf-count" id="logCount" aria-live="polite"></span>
+                <p class="sf-sub" style="margin:0 0 14px">Everything that happened, grouped the way you think about it: each <b>event</b> with its full story, or each <b>person</b> with their sign-ins and actions. Edit an event straight from its card.</p>
+                <div class="lg-toolbar">
+                    <div class="lg-switch" role="group" aria-label="Group logs by">
+                        <button type="button" data-lg-view="events" aria-pressed="true"><i class="fas fa-trophy"></i> Events</button>
+                        <button type="button" data-lg-view="users" aria-pressed="false"><i class="fas fa-users"></i> People</button>
                     </div>
-                    <div class="sf-table-wrap">
-                        <table class="sf-table sf-stack">
-                            <caption class="sf-visually-hidden">Sign-ins, newest first</caption>
-                            <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Role</th><th scope="col">Device</th></tr></thead>
-                            <tbody id="logBody"><tr><td colspan="4" class="sf-empty">Loading…</td></tr></tbody>
-                        </table>
+                    <div class="sf-search">
+                        <i class="fas fa-search"></i>
+                        <input type="search" id="lgSearch" class="sf-input" placeholder="Search events" aria-label="Search logs">
                     </div>
-                </section>
+                    <select class="sf-select" id="lgRole" style="width:auto" aria-label="Role" hidden>
+                        <option value="">Everyone</option>
+                        <option value="swimmer">Parents &amp; swimmers</option>
+                        <option value="organizer">Organizers</option>
+                        <option value="event_manager">Admins</option>
+                        <option value="super_admin">Super Admins</option>
+                    </select>
+                    <select class="sf-select" id="lgRange" style="width:auto" aria-label="Time period">
+                        <option value="1">Today</option>
+                        <option value="7">Last 7 days</option>
+                        <option value="30" selected>Last 30 days</option>
+                        <option value="365">Last year</option>
+                    </select>
+                    <button type="button" class="sf-btn" id="lgExport"><i class="fas fa-file-export"></i> Download CSV</button>
+                    <span class="sf-count" id="lgCount" aria-live="polite"></span>
+                </div>
+                <div class="lg-grid" id="lgGrid" aria-live="polite"><p class="sf-sub">Loading…</p></div>
+                <div style="display:flex;justify-content:center;margin-top:16px"><button type="button" class="sf-btn" id="lgMore" hidden>Show more</button></div>
             </div>
 
             <!-- TAB 4: FINANCIALS -->
@@ -759,6 +757,7 @@
     <script src="governance.js?v=1"></script>
     <script src="swimmerdocs.js?v=1"></script>
     <script src="entryapprovals.js?v=2"></script>
-    <script src="superadmin.js?v=36"></script>
+    <script src="superadmin.js?v=37"></script>
+    <script src="salogs.js?v=1"></script>
 </body>
 </html>

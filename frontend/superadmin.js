@@ -981,79 +981,6 @@ function exportHistory() {
   showToast('History downloaded.', 'success');
 }
 
-// ── Logs: every sign-in (login_logs; Super Admins only) ──────
-const ROLE_WORD = { swimmer: 'Parent / swimmer', organizer: 'Organizer', event_manager: 'Admin', super_admin: 'Super Admin' };
-let LOG_ROWS = [];
-let logSeq = 0;
-
-// "Mozilla/5.0 (Linux; Android 14…) Chrome/131…" → "Chrome on Android"
-function deviceOf(ua) {
-  ua = String(ua || '');
-  if (!ua) return '—';
-  const browser = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung Internet'
-    : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
-  const os = /Android/.test(ua) ? 'Android' : /iPhone|iPad|iPod/.test(ua) ? 'iPhone / iPad' : /Windows/.test(ua) ? 'Windows'
-    : /Mac OS X/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '';
-  return os ? `${browser} on ${os}` : browser;
-}
-
-async function loadLoginLogs() {
-  if (!window.sb || !$('logBody')) return;
-  const seq = ++logSeq;
-  const days = Number($('logRange').value) || 7;
-  const since = new Date(Date.now() - days * 864e5).toISOString();
-  $('logBody').innerHTML = '<tr><td colspan="4" class="sf-empty">Loading…</td></tr>';
-  const { data, error } = await window.sb.from('login_logs')
-    .select('*').gte('logged_in_at', since).order('logged_in_at', { ascending: false }).limit(2000);
-  if (seq !== logSeq) return;
-  if (error) {
-    const msg = /login_logs/.test(error.message) ? 'The sign-in log isn\'t set up in the database yet.' : `Couldn't load sign-ins: ${error.message}`;
-    $('logBody').innerHTML = `<tr><td colspan="4" class="sf-empty">${escHtml(msg)}</td></tr>`;
-    return;
-  }
-  LOG_ROWS = data || [];
-  renderLoginLogs();
-}
-
-function filteredLogs() {
-  const q = SF.norm($('logSearch').value);
-  const role = $('logRole').value;
-  return LOG_ROWS.filter(r => (!role || r.role === role)
-    && (!q || SF.norm(`${r.full_name || ''} ${r.email || ''}`).includes(q)));
-}
-
-function renderLoginLogs() {
-  const rows = filteredLogs();
-  $('logCount').textContent = `${rows.length} sign-in${rows.length === 1 ? '' : 's'}`;
-  if (!rows.length) {
-    $('logBody').innerHTML = `<tr><td colspan="4" class="sf-empty">${LOG_ROWS.length ? 'Nothing matches these filters.' : 'No sign-ins in this period.'}</td></tr>`;
-    return;
-  }
-  const when = d => new Date(d).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit' });
-  $('logBody').innerHTML = rows.slice(0, 500).map(r => `<tr>
-      <td data-label="When" class="hist-when"><time datetime="${escHtml(r.logged_in_at)}">${escHtml(when(r.logged_in_at))}</time></td>
-      <td data-label="Who"><span class="hist-what">${escHtml(r.full_name || r.email || 'Unknown')}</span>${r.full_name && r.email ? `<span class="sm-sub">${escHtml(r.email)}</span>` : ''}</td>
-      <td data-label="Role">${escHtml(ROLE_WORD[r.role] || r.role || '—')}</td>
-      <td data-label="Device"${r.ip_address ? ` title="From ${escHtml(r.ip_address)}"` : ''}>${escHtml(deviceOf(r.user_agent))}</td>
-    </tr>`).join('');
-}
-
-function exportLoginLogs() {
-  const rows = filteredLogs();
-  if (!rows.length) { showToast('Nothing to download for this period.', 'info'); return; }
-  SF.csv.download('SwimFest_sign_ins.csv', [['When', 'Name', 'Email', 'Role', 'Device', 'IP address', 'Browser details']]
-    .concat(rows.map(r => [r.logged_in_at, r.full_name || '', r.email || '', ROLE_WORD[r.role] || r.role || '', deviceOf(r.user_agent), r.ip_address || '', r.user_agent || ''])));
-  showToast('Sign-ins downloaded.', 'success');
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  if (!$('logBody')) return;
-  $('logSearch').addEventListener('input', SF.debounce(renderLoginLogs, 150));
-  $('logRole').addEventListener('change', renderLoginLogs);
-  $('logRange').addEventListener('change', loadLoginLogs);
-  $('logExport').addEventListener('click', exportLoginLogs);
-});
-
 document.addEventListener('DOMContentLoaded', () => {
   if (!$('histBody')) return;
   $('histSearch').addEventListener('input', SF.debounce(renderHistory, 150));
@@ -1163,7 +1090,7 @@ function switchTab(tabKey) {
   document.querySelector('.sa-page-sub').hidden = tabKey !== 'dashboard';
   if (tabKey === 'team') loadTeam();
   if (tabKey === 'history') loadHistory();
-  if (tabKey === 'logs') loadLoginLogs();
+  if (tabKey === 'logs' && window.SALogs) window.SALogs.load();
 
   if (tabKey === 'dashboard') switchQueue(ACTIVE_QUEUE);
 

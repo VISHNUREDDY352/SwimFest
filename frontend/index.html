@@ -3,243 +3,211 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SwimFest: host a swim meet, enter your swimmer in minutes and follow heats and results live. Swim meets across India in one place.">
+    <meta name="theme-color" content="#061631">
     <script src="core/sf.js?v=2"></script>
-    <script src="core/icons.js?v=2"></script>
+    <script src="core/icons.js?v=3"></script>
     <script src="core/components.js?v=2"></script>
-    <script src="core/help.js?v=2"></script>
-    <title>SwimFest - Swimming Competition Management Platform</title>
+    <script src="core/shell.js?v=4"></script>
+    <title>SwimFest — Host, Enter and Follow Swim Meets in India</title>
     <link rel="stylesheet" href="styles.css?v=26">
-    <link rel="stylesheet" href="core/sf.css?v=6">
+    <link rel="stylesheet" href="core/sf.css?v=14">
+    <link rel="stylesheet" href="home.css?v=1">
 </head>
-<body class="has-hero-nav">
-    <!-- Fixed Navigation Header -->
-    <header class="navbar navbar-hero" id="navbar">
-        <div class="nav-container">
-            <a href="#" class="logo" id="logo">
-                <i class="fas fa-swimmer"></i> SwimFest
-            </a>
-            <button class="state-selector" id="stateSelector">
-                <i class="fas fa-map-marker-alt"></i>
-                <span id="currentState">Tamil Nadu</span>
-                <i class="fas fa-caret-down"></i>
-            </button>
-            <nav class="nav-links">
-                <a href="index.html" class="nav-link">Home</a>
-                <a href="#ongoing-tournaments" class="nav-link">Ongoing</a>
-                <a href="#upcoming-tournaments" class="nav-link">Upcoming</a>
-                <a href="#past-events-archives" class="nav-link">Past</a>
-                <a href="academy.html" class="nav-link">Academy</a>
-            </nav>
-            <a href="profile.html" class="btn-profile"><i class="fas fa-user"></i> Profile</a>
-            <a href="login.html" class="btn-register-login">Register / Login</a>
-            <button class="mobile-menu-btn" id="mobileMenuBtn">
-                <i class="fas fa-bars"></i>
-            </button>
+<body data-shell="public" data-shell-hero data-no-back class="hp-body">
+
+<main id="main">
+    <!-- ── HERO: hosting first, then finding a meet ── -->
+    <section class="hp-hero" aria-labelledby="hpTitle">
+        <div class="hp-hero-bg" aria-hidden="true"></div>
+        <div class="hp-hero-inner">
+            <div class="hp-hero-copy">
+                <a class="hp-announce" href="#host">
+                    <span class="hp-announce-tag">For organizers</span>
+                    Run your whole meet on SwimFest <i class="fas fa-arrow-right"></i>
+                </a>
+                <h1 id="hpTitle" class="hp-hero-title">Host, enter and follow swim meets. <span>All in one place.</span></h1>
+                <p class="hp-hero-sub">Organizers publish meets and collect entries online. Parents register a swimmer in minutes. Everyone follows heats and results live from the stands.</p>
+                <div class="hp-hero-ctas">
+                    <a class="sf-btn sf-btn-cta sf-btn-lg" data-sx-host href="login.html?returnTo=orgcreate.html&amp;reason=organizer_required&amp;as=organizer">
+                        <i class="fas fa-plus-circle"></i> Host an event
+                    </a>
+                    <a class="sf-btn sf-btn-lg hp-btn-glass" href="#meets"><i class="fas fa-search"></i> Find a meet</a>
+                </div>
+                <a class="hp-live-chip" id="hpLiveChip" href="live.html" hidden>
+                    <span class="sx-live-dot"></span><span id="hpLiveText">Meets are live now</span> · Watch results <i class="fas fa-arrow-right"></i>
+                </a>
+                <ul class="hp-hero-points">
+                    <li><i class="fas fa-check"></i> Online entries &amp; document checks</li>
+                    <li><i class="fas fa-check"></i> Pay online with Razorpay</li>
+                    <li><i class="fas fa-check"></i> Heat sheets made for you</li>
+                </ul>
+            </div>
+
+            <!-- Product preview: a heat racing, drawn in CSS (no real swimmers) -->
+            <figure class="hp-board" aria-label="Preview of a live heat on SwimFest">
+                <div class="hp-board-head">
+                    <div>
+                        <p class="hp-board-kicker">Heat 3 of 5</p>
+                        <p class="hp-board-title">50m Freestyle · Under-12 Girls</p>
+                    </div>
+                    <span class="hp-board-live"><span class="sx-live-dot"></span>LIVE</span>
+                </div>
+                <ol class="hp-lanes">
+                    <li style="--t:3.9s;--d:.10s"><span class="hp-lane">1</span><span class="hp-track"><span class="hp-swim"></span></span><span class="hp-time">00:38.71</span></li>
+                    <li style="--t:3.6s;--d:.05s"><span class="hp-lane">2</span><span class="hp-track"><span class="hp-swim"></span></span><span class="hp-time">00:36.20</span></li>
+                    <li style="--t:3.3s;--d:0s" data-place="2"><span class="hp-lane">3</span><span class="hp-track"><span class="hp-swim"></span></span><span class="hp-time">00:34.05</span></li>
+                    <li style="--t:3.1s;--d:0s" data-place="1"><span class="hp-lane">4</span><span class="hp-track"><span class="hp-swim"></span></span><span class="hp-time">00:33.48</span></li>
+                    <li style="--t:3.4s;--d:.02s" data-place="3"><span class="hp-lane">5</span><span class="hp-track"><span class="hp-swim"></span></span><span class="hp-time">00:34.62</span></li>
+                    <li style="--t:3.7s;--d:.08s"><span class="hp-lane">6</span><span class="hp-track"><span class="hp-swim"></span></span><span class="hp-time">00:36.94</span></li>
+                </ol>
+                <figcaption class="hp-board-foot"><i class="fas fa-stopwatch"></i> Times appear the moment each heat ends</figcaption>
+            </figure>
         </div>
-    </header>
+        <svg class="hp-hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40c120 26 240 26 360 0s240-26 360 0 240 26 360 0 240-26 360 0v40H0z"/></svg>
+    </section>
 
-    <!-- Mobile Menu -->
-    <div class="mobile-menu" id="mobileMenu">
-        <a href="index.html" class="nav-link">Home</a>
-        <a href="#ongoing-tournaments" class="nav-link">Ongoing</a>
-        <a href="#upcoming-tournaments" class="nav-link">Upcoming</a>
-        <a href="#past-events-archives" class="nav-link">Past</a>
-        <a href="academy.html" class="nav-link">Academy</a>
-        <a href="profile.html" class="nav-link"><i class="fas fa-user"></i> My Profile</a>
-        <a href="login.html" class="btn-register-login">Register / Login</a>
-    </div>
+    <!-- ── Real numbers (shown only when they load) ── -->
+    <section class="hp-numbers" id="hpNumbers" aria-label="SwimFest in numbers" hidden>
+        <dl class="hp-numbers-inner" id="hpNumbersList"></dl>
+    </section>
 
-    <!-- Hero Banner -->
-    <section class="hero-banner">
-        <div class="hero-overlay"></div>
-        <div class="hero-content">
-            <h1 class="hero-title">Dive Into Victory & Make Your Mark in the Pool</h1>
-            <p class="hero-subtitle">Discover and register for swimming competitions across Tamil Nadu.</p>
-            <div class="hero-buttons">
-                <a href="#upcoming-tournaments" class="btn btn-primary">Find a meet</a>
-                <a href="live.html" class="btn btn-secondary">Watch live results</a>
+    <!-- ── MEETS: Live · Scheduled · Completed ── -->
+    <section class="hp-section" id="meets" aria-labelledby="meetsTitle">
+        <div class="hp-wrap">
+            <header class="hp-section-head">
+                <div>
+                    <p class="hp-eyebrow"><i class="fas fa-map-marker-alt"></i> Meets in <button type="button" class="hp-state-link" data-sx-open-state><span data-sx-state>Tamil Nadu</span> <i class="fas fa-chevron-down"></i></button></p>
+                    <h2 id="meetsTitle" class="hp-h2">Find your next race</h2>
+                </div>
+                <a class="sf-btn" href="live.html"><i class="fas fa-broadcast-tower"></i> All live results</a>
+            </header>
+
+            <div class="hp-meet-tools">
+                <div class="hp-tabs" role="tablist" aria-label="Meet status">
+                    <button type="button" role="tab" id="tab-scheduled" aria-selected="true" aria-controls="meetGrid" data-phase="upcoming">Scheduled <span class="hp-tab-n" data-n="upcoming">0</span></button>
+                    <button type="button" role="tab" id="tab-live" aria-selected="false" aria-controls="meetGrid" data-phase="ongoing" tabindex="-1"><span class="sx-live-dot" data-live-dot hidden></span>Live <span class="hp-tab-n" data-n="ongoing">0</span></button>
+                    <button type="button" role="tab" id="tab-completed" aria-selected="false" aria-controls="meetGrid" data-phase="past" tabindex="-1">Completed <span class="hp-tab-n" data-n="past">0</span></button>
+                </div>
+                <div class="hp-filters">
+                    <div class="sf-search">
+                        <i class="fas fa-search"></i>
+                        <input type="search" id="meetSearch" class="sf-input" placeholder="Search meet, venue or city" aria-label="Search meets">
+                    </div>
+                </div>
+            </div>
+
+            <div class="hp-grid" id="meetGrid" role="tabpanel" aria-labelledby="tab-scheduled" aria-live="polite">
+                <div class="hp-skel"></div><div class="hp-skel"></div><div class="hp-skel"></div>
+            </div>
+            <div class="hp-more-wrap"><button type="button" class="sf-btn" id="meetMore" hidden>Show more meets <i class="fas fa-chevron-down"></i></button></div>
+        </div>
+    </section>
+
+    <!-- ── FOR ORGANIZERS ── -->
+    <section class="hp-host" id="host" aria-labelledby="hostTitle">
+        <div class="hp-wrap">
+            <div class="hp-host-head">
+                <p class="hp-eyebrow hp-eyebrow-light">For organizers, clubs &amp; associations</p>
+                <h2 id="hostTitle" class="hp-h2">Run your whole meet from one dashboard</h2>
+                <p class="hp-lead">From the first entry to the final podium, SwimFest does the paperwork so your team can run the pool deck.</p>
+            </div>
+
+            <ul class="hp-features">
+                <li><span class="hp-f-icon"><i class="fas fa-user-plus"></i></span><h3>Online entries</h3>
+                    <p>Parents register, pick races and upload proof of age. You approve or decline with one click.</p></li>
+                <li><span class="hp-f-icon"><i class="fas fa-credit-card"></i></span><h3>Payments built in</h3>
+                    <p>Approved swimmers pay online with Razorpay. Every entry shows paid or pending at a glance.</p></li>
+                <li><span class="hp-f-icon"><i class="fas fa-list-ol"></i></span><h3>Heat sheets in seconds</h3>
+                    <p>Seeded heats with centre-out lanes for 6, 8 and 10-lane pools, ready to publish and print.</p></li>
+                <li><span class="hp-f-icon"><i class="fas fa-stopwatch"></i></span><h3>Live results</h3>
+                    <p>Enter times poolside. Results go live as each heat finishes, for every parent in the stands.</p></li>
+                <li><span class="hp-f-icon"><i class="fas fa-trophy"></i></span><h3>Leaderboards</h3>
+                    <p>Academy points tables and swimmer profiles update on their own after every event.</p></li>
+                <li><span class="hp-f-icon"><i class="fas fa-user-shield"></i></span><h3>Every change logged</h3>
+                    <p>Approvals, edits and results are recorded with who and when. No silent changes.</p></li>
+            </ul>
+
+            <div class="hp-host-steps">
+                <ol class="hp-steps">
+                    <li><b>Create your meet</b><span>Dates, venue, pool, races and fees in one guided form.</span></li>
+                    <li><b>Get approved</b><span>The SwimFest team checks it, then it goes live for parents.</span></li>
+                    <li><b>Collect entries</b><span>Approve swimmers and track payments as they come in.</span></li>
+                    <li><b>Race day</b><span>Publish heat sheets, enter times and share live results.</span></li>
+                </ol>
+                <div class="hp-host-cta">
+                    <a class="sf-btn sf-btn-cta sf-btn-lg" data-sx-host href="login.html?returnTo=orgcreate.html&amp;reason=organizer_required&amp;as=organizer"><i class="fas fa-plus-circle"></i> Host an event</a>
+                    <a class="sf-btn sf-btn-lg hp-btn-glass" href="login.html?as=organizer">Create an organizer account</a>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- How it works + quick links: the first thing a new visitor needs -->
-    <section class="hm-start" aria-labelledby="hmStartTitle">
-        <div class="hm-start-inner">
-            <h2 id="hmStartTitle" class="hm-start-title">How SwimFest works</h2>
-            <ol class="hm-steps">
-                <li><span class="hm-step-icon" aria-hidden="true"><i class="fas fa-search"></i></span>
-                    <strong>Find a meet</strong><span>Browse meets near you below and check the races for your age group.</span></li>
-                <li><span class="hm-step-icon" aria-hidden="true"><i class="fas fa-user-plus"></i></span>
-                    <strong>Register</strong><span>Sign up once, then enter any meet in a few taps.</span></li>
-                <li><span class="hm-step-icon" aria-hidden="true"><i class="fas fa-list-ol"></i></span>
-                    <strong>Get your heat &amp; lane</strong><span>Heat sheets are published before race day.</span></li>
-                <li><span class="hm-step-icon" aria-hidden="true"><i class="fas fa-stopwatch"></i></span>
-                    <strong>Follow results live</strong><span>Times appear as each heat finishes.</span></li>
+    <!-- ── FOR PARENTS ── -->
+    <section class="hp-section" id="parents" aria-labelledby="parentsTitle">
+        <div class="hp-wrap hp-split">
+            <div>
+                <p class="hp-eyebrow">For parents &amp; swimmers</p>
+                <h2 id="parentsTitle" class="hp-h2">From sign-up to the starting block in four steps</h2>
+                <p class="hp-lead hp-lead-dark">One account for every meet. Your swimmer's details are saved, so the next entry takes a minute.</p>
+                <div class="hp-split-ctas">
+                    <a class="sf-btn sf-btn-primary sf-btn-lg" href="login.html?as=swimmer"><i class="fas fa-user-plus"></i> Create a free account</a>
+                    <a class="sf-btn sf-btn-lg" href="#meets">Browse meets</a>
+                </div>
+            </div>
+            <ol class="hp-journey">
+                <li><span class="hp-j-icon"><i class="fas fa-user"></i></span><div><b>Create your account</b><span>Add your swimmer's name, date of birth and a parent's phone.</span></div></li>
+                <li><span class="hp-j-icon"><i class="fas fa-clipboard-check"></i></span><div><b>Enter a meet</b><span>Pick races for their age group and upload proof of age.</span></div></li>
+                <li><span class="hp-j-icon"><i class="fas fa-credit-card"></i></span><div><b>Pay once approved</b><span>We tell you when the entry is approved. Pay online from My profile.</span></div></li>
+                <li><span class="hp-j-icon"><i class="fas fa-broadcast-tower"></i></span><div><b>Race &amp; follow live</b><span>Check the heat and lane, then watch times appear live.</span></div></li>
             </ol>
-            <nav class="hm-quick" aria-label="Quick links">
-                <a href="heatsheets.html"><i class="fas fa-list-ol"></i> Heat sheets</a>
-                <a href="live.html"><i class="fas fa-broadcast-tower"></i> Live results</a>
-                <a href="search.html"><i class="fas fa-search"></i> Find a swimmer</a>
-                <a href="leaderboard.html"><i class="fas fa-trophy"></i> Leaderboard</a>
-                <a href="academy.html"><i class="fas fa-building-columns"></i> Academies</a>
+        </div>
+    </section>
+
+    <!-- ── EXPLORE ── -->
+    <section class="hp-section hp-section-tight" aria-labelledby="exploreTitle">
+        <div class="hp-wrap">
+            <h2 id="exploreTitle" class="hp-h3">Explore SwimFest</h2>
+            <nav class="hp-explore" aria-labelledby="exploreTitle">
+                <a href="live.html"><i class="fas fa-broadcast-tower"></i><b>Live results</b><span>Every heat, as it finishes</span></a>
+                <a href="heatsheets.html"><i class="fas fa-list-ol"></i><b>Heat sheets</b><span>Heats, lanes and schedule</span></a>
+                <a href="leaderboard.html"><i class="fas fa-medal"></i><b>Leaderboard</b><span>Academy points tables</span></a>
+                <a href="search.html"><i class="fas fa-search"></i><b>Find a swimmer</b><span>Profiles and best times</span></a>
+                <a href="academy.html"><i class="fas fa-building-columns"></i><b>Academies</b><span>Clubs and coaches near you</span></a>
             </nav>
         </div>
     </section>
 
-    <!-- Search & Filters Bar -->
-    <section class="search-filters-bar" id="search-filters">
-        <div class="filters-container">
-            <div class="search-input-wrapper">
-                <i class="fas fa-search"></i>
-                <input type="text" id="searchInput" placeholder="Search Tournament / Pool Venue..." class="search-input" aria-label="Search tournaments">
+    <!-- ── FAQ ── -->
+    <section class="hp-section" id="faq" aria-labelledby="faqTitle">
+        <div class="hp-wrap hp-faq-wrap">
+            <div>
+                <p class="hp-eyebrow">Help &amp; FAQ</p>
+                <h2 id="faqTitle" class="hp-h2">Questions parents and organizers ask</h2>
+                <p class="hp-lead hp-lead-dark">Can't find your answer? Read our <a href="legal.html#refund">refund policy</a> or <a href="legal.html#privacy">how we use your data</a>.</p>
             </div>
-            <div class="filter-dropdowns">
-                <select id="categoryFilter" class="filter-select" aria-label="Filter by category">
-                    <option value="all">All Categories</option>
-                    <option value="U-10">U-10</option>
-                    <option value="U-12">U-12</option>
-                    <option value="U-14">U-14</option>
-                    <option value="U-16">U-16</option>
-                </select>
-                <select id="statusFilter" class="filter-select" aria-label="Filter by status">
-                    <option value="all">All Statuses</option>
-                    <option value="entries-open">Entries Open</option>
-                    <option value="closing-soon">Closing Soon</option>
-                    <option value="entries-closed">Entries Closed</option>
-                    <option value="live-now">Live Now</option>
-                    <option value="completed">Completed / Archives</option>
-                </select>
+            <div class="hp-faq">
+                <details><summary>How do I enter my swimmer in a meet?</summary>
+                    <p>Create a free account, open the meet and press <b>Register</b>. Choose the races for your swimmer's age group, upload proof of age and submit. You'll see the entry in <b>My profile</b> straight away.</p></details>
+                <details><summary>When and how do I pay the entry fee?</summary>
+                    <p>After the organizer approves the entry, a <b>Pay now</b> button appears in <b>My profile</b>. Pay online with UPI, card or net banking through Razorpay. Some meets collect fees at the venue instead; the meet page says which.</p></details>
+                <details><summary>How is my swimmer's age group decided?</summary>
+                    <p>Age is worked out on <b>31 December</b> of the meet's year. For example, a swimmer who is 9 on that date swims in Under-10 (ages 8–9). The meet page lists every group.</p></details>
+                <details><summary>Where do I find my heat and lane?</summary>
+                    <p>Heat sheets are published on the meet page and under <a href="heatsheets.html">Heat sheets</a> before race day. Search for your swimmer's name to jump to their races.</p></details>
+                <details><summary>How do I host a meet on SwimFest?</summary>
+                    <p>Press <b>Host an event</b> and sign up as an organizer. Fill in the guided form (dates, venue, pool, races and fees) and submit it. Once the SwimFest team approves it, parents can enter.</p></details>
+                <details><summary>Can I get a refund if we can't attend?</summary>
+                    <p>It depends on the meet and when you cancel. See our <a href="legal.html#refund">refund &amp; cancellation policy</a> for the details.</p></details>
             </div>
         </div>
     </section>
-
-    <!-- Ongoing Tournaments Section -->
-    <section class="section" id="ongoing-tournaments">
-        <div class="section-container">
-            <div class="section-header">
-                <h2 class="section-title">Ongoing Tournaments</h2>
-                <a href="#ongoing-tournaments" class="view-all" id="viewAllOngoing" data-target="ongoingCards">View All <i class="fas fa-arrow-right"></i></a>
-            </div>
-            <div class="card-grid" id="ongoingCards">
-                <!-- Empty state -->
-                <div class="empty-state-inline">
-                    <i class="fas fa-info-circle"></i>
-                    <p>No live tournaments today. See what's coming up below.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Upcoming Tournaments Section -->
-    <section class="section section-alt" id="upcoming-tournaments">
-        <div class="section-container">
-            <div class="section-header">
-                <h2 class="section-title">Upcoming Tournaments <span class="state-tag">(Tamil Nadu)</span></h2>
-                <a href="#upcoming-tournaments" class="view-all" id="viewAllUpcoming" data-target="upcomingCards">View All <i class="fas fa-arrow-right"></i></a>
-            </div>
-            <div class="card-grid" id="upcomingCards">
-                <!-- Host a Meet -->
-                <div class="event-card host-card" data-categories="" data-status="" data-name="Host an Event in TN" data-venue="Tamil Nadu">
-                    <div class="card-image">
-                        <div class="card-poster host-poster">
-                            <i class="fas fa-plus-circle"></i>
-                            <span>Host an Event in TN</span>
-                        </div>
-                        <div class="card-categories">
-                            <span class="cat-badge host-badge">Host/Near</span>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <h3 class="card-event-title">Host Your Own Swimming Event</h3>
-                        <div class="card-info-list">
-                            <p><i class="fas fa-map-marker-alt"></i> <strong>Location:</strong> Tamil Nadu (Statewide)</p>
-                            <p><i class="fas fa-calendar-alt"></i> <strong>Date:</strong> Flexible</p>
-                            <p><i class="fas fa-info-circle"></i> Create and manage your own swimming competition</p>
-                        </div>
-                        <div class="card-actions">
-                            <a href="#" class="btn-card btn-register">Create Event <i class="fas fa-arrow-right"></i></a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Past Events & Archives Section -->
-    <section class="section" id="past-events-archives">
-        <div class="section-container">
-            <div class="section-header">
-                <h2 class="section-title">Past Events & Archives</h2>
-                <a href="#past-events-archives" class="view-all" id="viewAllPast" data-target="pastCards">View All <i class="fas fa-arrow-right"></i></a>
-            </div>
-            <div class="card-grid" id="pastCards">
-                <!-- Empty state -->
-                <div class="empty-state-inline">
-                    <i class="fas fa-info-circle"></i>
-                    <p>No past events archived yet.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="footer-container">
-            <div class="footer-brand">
-                <h3><i class="fas fa-swimmer"></i> SwimFest</h3>
-                <p>India's Premier Swimming Competition Platform</p>
-            </div>
-            <div class="footer-links">
-                <h4>Explore</h4>
-                <a href="#ongoing-tournaments">Ongoing Events</a>
-                <a href="#upcoming-tournaments">Upcoming Events</a>
-                <a href="#past-events-archives">Past Events</a>
-                <a href="academy.html">Academy Directory</a>
-                <a href="leaderboard.html">Academy Leaderboard</a>
-            </div>
-            <div class="footer-links">
-                <h4>For Swimmers</h4>
-                <a href="register.html">Register for a Tournament</a>
-                <a href="search.html">Search Swimmer Profile</a>
-                <a href="heatsheets.html">Heat Sheets &amp; Schedule</a>
-                <a href="login.html">Login / Sign Up</a>
-            </div>
-            <div class="footer-links">
-                <h4>For Organizers</h4>
-                <a href="orgcreate.html">Host an Event</a>
-                <a href="login.html">Organizer Login</a>
-                <a href="academy.html">Register Your Academy</a>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>&copy; 2026 SwimFest. All rights reserved.</p>
-            <p style="font-size:0.78rem;opacity:0.7;margin-top:4px;">Made for the Tamil Nadu swimming community.</p>
-        </div>
-    </footer>
-
-    <!-- State Selector Modal -->
-    <div class="modal-overlay" id="stateModal">
-        <div class="modal">
-            <div class="modal-header">
-                <h3>Select Your State</h3>
-                <button class="modal-close" id="modalClose" aria-label="Close"><i class="fas fa-times"></i></button>
-            </div>
-            <div class="modal-body">
-                <label for="stateSearch" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Search states</label>
-                <div class="state-search">
-                    <i class="fas fa-search" aria-hidden="true"></i>
-                    <input type="search" id="stateSearch" placeholder="Type a state, e.g. Tamil Nadu" autocomplete="off">
-                </div>
-                <div class="state-grid" id="stateGrid"></div>
-            </div>
-        </div>
-    </div>
+</main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
     <script src="supabase.js?v=7"></script>
     <script src="auth.js?v=16"></script>
     <script src="meetstate.js?v=1"></script>
-    <script src="home.js?v=11"></script>
-    <script src="script.js?v=7"></script>
+    <script src="home.js?v=12"></script>
 </body>
 </html>
