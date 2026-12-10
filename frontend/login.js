@@ -539,3 +539,34 @@ document.addEventListener('DOMContentLoaded', () => {
   initPasswordRecovery();
   checkExistingSession();
 });
+
+// ── "@gmail.com" in one tap ─────────────────────────────────
+// While someone types the first part of their address, offer to finish it.
+document.addEventListener('DOMContentLoaded', () => {
+  ['loginEmail', 'signupEmail', 'forgotEmail'].forEach(id => {
+    const input = document.getElementById(id);
+    const wrap = input && input.closest('.login-input-wrap');
+    if (!wrap) return;
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'login-email-chip';
+    chip.hidden = true;
+    wrap.insertAdjacentElement('afterend', chip);
+    const update = () => {
+      const v = input.value.trim();
+      const at = v.indexOf('@');
+      const name = at < 0 ? v : v.slice(0, at);
+      const typedDomain = at < 0 ? '' : v.slice(at + 1).toLowerCase();
+      const show = /^[^\s@]+$/.test(name) && (at < 0 || ('gmail.com'.startsWith(typedDomain) && typedDomain !== 'gmail.com'));
+      chip.hidden = !show;
+      if (show) chip.textContent = `${name}@gmail.com`;
+    };
+    input.addEventListener('input', update);
+    chip.addEventListener('click', () => {
+      input.value = chip.textContent;
+      chip.hidden = true;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.focus();
+    });
+  });
+});

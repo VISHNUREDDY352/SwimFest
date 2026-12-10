@@ -1,7 +1,8 @@
 /* ============================================================
    SwimFest – simple date picker
    Replaces every <input type="date"> with a plain calendar:
-   one month at a time, tap the title to jump by year → month.
+   one month at a time, with month and year dropdowns, plus a box to
+   type the date as DD/MM/YYYY (slashes are added for you).
    The original input stays in the page (hidden) and keeps its
    value as YYYY-MM-DD, so page code and listeners work as before.
    ============================================================ */
@@ -42,6 +43,14 @@
   .sfd-cell.sfd-today{box-shadow:inset 0 0 0 1.5px #0077b6;color:#0077b6}
   .sfd-cell.sfd-on{background:#0077b6;color:#fff;box-shadow:none}
   .sfd-cell:disabled{color:#cbd5e1;cursor:default;background:none}
+  .sfd-type{display:flex;gap:6px;margin-bottom:10px}
+  .sfd-type input{flex:1;min-width:0;height:38px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;font:500 15px inherit;font-family:inherit;color:#1e293b;letter-spacing:.04em}
+  .sfd-type input:focus{outline:2px solid #0077b6;outline-offset:0;border-color:#0077b6}
+  .sfd-type button{height:38px;padding:0 12px;border:0;border-radius:8px;background:#0077b6;color:#fff;font:600 13px inherit;font-family:inherit;cursor:pointer}
+  .sfd-type-msg{margin:-4px 0 8px;font-size:12px;color:#b42318;min-height:0}
+  .sfd-type-msg:empty{display:none}
+  .sfd-selects{display:flex;gap:6px;flex:1;justify-content:center}
+  .sfd-selects select{height:32px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;font:600 14px inherit;font-family:inherit;color:#1e293b;padding:0 6px;cursor:pointer}
   `;
   const style = document.createElement('style');
   style.textContent = css;
@@ -107,17 +116,30 @@
       if (!max || max > TODAY) max = `${y - 8}-12-31`;
     }
     const sel = parse(input.value);
-    const start = sel || parse(max && max < TODAY ? max : TODAY);
-    const view = {
-      y: sel ? sel.y : start.y,
-      m: start.m,
-      mode: sel || !isDob ? 'days' : 'years',
-    };
+    let start = sel || parse(max && max < TODAY ? max : TODAY);
+    if (!sel && isDob && min && max) start = { y: Math.round((parse(min).y + parse(max).y) / 2), m: 0, d: 1 };
+    const view = { y: start.y, m: start.m, mode: 'days' };
+    // Years offered in the dropdown
+    const yFrom = min ? parse(min).y : Math.min(view.y, now.getFullYear()) - 5;
+    const yTo = max ? parse(max).y : Math.max(view.y, now.getFullYear()) + 5;
 
     pop = document.createElement('div');
     pop.className = 'sfd-pop';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', isDob ? 'Date of birth' : 'Choose a date');
     pop.addEventListener('click', e => e.stopPropagation());
+    pop.innerHTML = `
+      <div class="sfd-type">
+        <input type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" aria-label="Type the date as day, month, year"
+          value="${sel ? `${pad(sel.d)}/${pad(sel.m + 1)}/${sel.y}` : ''}">
+        <button type="button" data-typed>OK</button>
+      </div>
+      <p class="sfd-type-msg" aria-live="polite"></p>
+      <div class="sfd-cal"></div>`;
     document.body.appendChild(pop);
+    const cal = pop.querySelector('.sfd-cal');
+    const typed = pop.querySelector('.sfd-type input');
+    const msg = pop.querySelector('.sfd-type-msg');
 
     const outOfRange = (from, to) => (min && to < min) || (max && from > max);
 
@@ -171,19 +193,58 @@
         nextOff = outOfRange(`${from + 12}-01-01`, `${from + 23}-12-31`);
       }
 
-      pop.innerHTML = `
+      const middle = view.mode === 'days'
+        ? `<span class="sfd-selects">
+            <select data-pick="m" aria-label="Month">${SHORT.map((s, i) => `<option value="${i}"${i === view.m ? ' selected' : ''}>${s}</option>`).join('')}</select>
+            <select data-pick="y" aria-label="Year">${Array.from({ length: yTo - yFrom + 1 }, (_, i) => yFrom + i).reverse()
+              .map(y => `<option value="${y}"${y === view.y ? ' selected' : ''}>${y}</option>`).join('')}</select>
+          </span>`
+        : `<button type="button" class="sfd-title" aria-label="Change view">${title} ▾</button>`;
+      cal.innerHTML = `
         <div class="sfd-head">
           <button type="button" class="sfd-nav" data-step="-1" aria-label="Previous" ${prevOff ? 'disabled' : ''}>‹</button>
-          <button type="button" class="sfd-title" aria-label="Change view">${title} ▾</button>
+          ${middle}
           <button type="button" class="sfd-nav" data-step="1" aria-label="Next" ${nextOff ? 'disabled' : ''}>›</button>
         </div>
         <div class="${grid}">${cells}</div>`;
       place();
     }
 
+    pop.addEventListener('change', e => {
+      const f = e.target.dataset.pick;
+      if (!f) return;
+      view[f] = +e.target.value;
+      render();
+    });
+
+    // Typing: digits only, slashes added as you go; full date picks it
+    const tryTyped = (final) => {
+      const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(typed.value);
+      if (!m) { if (final) msg.textContent = 'Type the date as DD/MM/YYYY, e.g. 14/06/2014.'; return; }
+      const d = +m[1], mo = +m[2] - 1, y = +m[3];
+      const dt = new Date(y, mo, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== mo || dt.getDate() !== d) { msg.textContent = "That date doesn't exist."; return; }
+      const v = iso(y, mo, d);
+      if (outOfRange(v, v)) {
+        msg.textContent = isDob ? 'Swimmers must be 8 to 15 years old for these meets.' : 'That date is outside the allowed range.';
+        view.y = y; view.m = mo; render();
+        return;
+      }
+      pick(v);
+    };
+    typed.addEventListener('input', () => {
+      const digits = typed.value.replace(/\D/g, '').slice(0, 8);
+      typed.value = digits.length > 4 ? `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`
+        : digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+      msg.textContent = '';
+      if (digits.length === 8) tryTyped(false);
+    });
+    typed.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tryTyped(true); } });
+
     pop.addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b || b.disabled) return;
+      if (b.hasAttribute('data-typed')) return tryTyped(true);
       if (b.dataset.step) {
         const s = +b.dataset.step;
         if (view.mode === 'days') {
@@ -213,12 +274,14 @@
     }
 
     render();
+    if (!(window.matchMedia && matchMedia('(pointer: coarse)').matches)) typed.focus({ preventScroll: true });
   }
 
   document.addEventListener('click', close);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  window.addEventListener('resize', close);
-  document.addEventListener('scroll', e => { if (pop && !pop.contains(e.target)) close(); }, true);
+  // The phone keyboard resizes the window: keep the picker open while typing in it
+  window.addEventListener('resize', () => { if (!(pop && pop.contains(document.activeElement))) close(); });
+  document.addEventListener('scroll', e => { if (pop && !pop.contains(e.target) && !pop.contains(document.activeElement)) close(); }, true);
 
   document.querySelectorAll('input[type="date"]').forEach(enhance);
   window.SwimDate = { enhance };

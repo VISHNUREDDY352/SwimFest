@@ -941,7 +941,7 @@
 
 @media (max-width: 480px) {
     .reg-container { padding: 20px 16px 48px; }
-    .swimmer-tag-row { flex-direction: column; gap: 4px; }
+    .swimmer-tag-row { flex-wrap: wrap; gap: 6px; }
     .step-label { display: none; }
     .step-connector { min-width: 24px; }
 }
@@ -1990,3 +1990,6 @@
 .reg-tour-meta { flex-wrap: wrap; gap: 4px 16px; }
 .reg-tour-meta > span { display: inline-flex; align-items: center; gap: 6px; }
 @media (max-width: 640px) { .reg-tournament-inner { flex-direction: column; align-items: flex-start; } }
+
+/* A parent mid-registration doesn't need the organizer pitch in the footer */
+.reg-body .sx-foot-cta { display: none; }

@@ -79,6 +79,9 @@ async function loadAccount() {
       const { data: sw } = await window.sb
         .from('swimmers').select('*').eq('owner_id', s.userId).limit(1).maybeSingle();
       if (sw) {
+        PROFILE.name        = sw.full_name || PROFILE.name;
+        PROFILE.idLocked    = !!sw.date_of_birth;
+        PROFILE.hasSwimmer  = true;   // gender + DOB decide the age group: locked once saved
         PROFILE.swimmerId   = sw.swimmer_id ? sw.swimmer_id.slice(0,8).toUpperCase() : PROFILE.swimmerId;
         PROFILE.gender      = sw.gender || PROFILE.gender;
         PROFILE.dob         = sw.date_of_birth || PROFILE.dob;
@@ -435,22 +438,36 @@ async function populateEditAcademy() {
 window.closeEdit = function(){ const m=$('editModal'); m.classList.remove('active'); m.style.display='none'; };
 
 window.saveProfile = async function(){
-  const dob = $('editDob').value;
+  // Gender and date of birth can't change once saved (they decide the age group)
+  const dob = PROFILE.idLocked ? PROFILE.dob : $('editDob').value;
+  const gender = PROFILE.idLocked ? PROFILE.gender : editGender;
   const cat = pfDeriveCategory(dob);
+  const problem = (id, msg) => { showToast(msg, 'warn'); const el = $(id); if (el) el.focus(); };
 
-  if (dob && !cat) { showToast('Age must be within U-10 to U-16.','warn'); return; }
+  const swimmerName = $('editName').value.trim();
+  const parentName  = $('editParentName').value.trim();
+  const phoneDigits = $('editPhone').value.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+  const email       = $('editEmail').value.trim();
+  if (!swimmerName) return problem('editName', "Enter the swimmer's full name.");
+  if (!parentName) return problem('editParentName', "Enter the parent or guardian's name.");
+  if (phoneDigits && !/^[6-9]\d{9}$/.test(phoneDigits)) return problem('editPhone', 'Enter a 10-digit Indian mobile number, e.g. 98765 43210.');
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return problem('editEmail', 'Enter a valid email address, e.g. yourname@gmail.com.');
+  if (dob && !cat) return problem('editDob', 'Swimmers must be 8 to 15 years old (U-10 to U-16).');
 
-  PROFILE.name        = $('editName').value.trim() || PROFILE.name;
-  PROFILE.gender      = editGender;
+  const saveBtn = $('editSaveBtn');
+  if (saveBtn) { saveBtn.disabled = true; saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…'; }
+
+  PROFILE.name        = swimmerName;
+  PROFILE.gender      = gender;
   PROFILE.dob         = dob || PROFILE.dob;
-  PROFILE.category    = cat ? `${editGender==='Girl'?'Girls':'Boys'} ${cat.label}` : PROFILE.category;
-  PROFILE.parentPhone = $('editPhone').value.trim();
-  PROFILE.parentEmail = $('editEmail').value.trim();
+  PROFILE.category    = cat ? `${gender==='Girl'?'Girls':'Boys'} ${cat.label}` : PROFILE.category;
+  PROFILE.parentPhone = phoneDigits ? '+91' + phoneDigits : '';
+  PROFILE.parentEmail = email;
   PROFILE.serialNo    = $('editSerial').value.trim();
   PROFILE.schoolName  = $('editSchool')?.value.trim() || '';
   PROFILE.nationality = $('editNationality')?.value || 'Indian';
   PROFILE.bloodGroup  = $('editBloodGroup')?.value || '';
-  PROFILE.parentName  = PROFILE.name;
+  PROFILE.parentName  = parentName;
   PROFILE.academy     = $('editAcademy').value;
 
   const ac = ACADEMY_LIST.find(a=>a.academy_name===PROFILE.academy);
@@ -466,7 +483,7 @@ window.saveProfile = async function(){
       const payload = {
         owner_id: userId, full_name: PROFILE.name, gender: PROFILE.gender,
         date_of_birth: PROFILE.dob || null, category: cat ? cat.label : null,
-        sfi_serial_no: PROFILE.serialNo || null, parent_name: PROFILE.name,
+        sfi_serial_no: PROFILE.serialNo || null, parent_name: PROFILE.parentName,
         parent_phone: PROFILE.parentPhone, parent_email: PROFILE.parentEmail,
         academy_id: academyId, school_name: PROFILE.schoolName || null,
         nationality: PROFILE.nationality || 'Indian', blood_group: PROFILE.bloodGroup || null,
@@ -479,14 +496,21 @@ window.saveProfile = async function(){
       } else {
         await window.sb.from('swimmers').insert(payload);
       }
-      // Also keep the profile name/phone in sync
-      await window.sb.from('profiles').update({ full_name: PROFILE.name, phone: PROFILE.parentPhone }).eq('id', userId);
-    } catch (e) { console.error('[SwimFest] profile save error:', e.message); showToast('Saved locally, but DB update failed.','warn'); }
+      // The account belongs to the parent: keep their name and phone in step
+      await window.sb.from('profiles').update({ full_name: PROFILE.parentName, phone: PROFILE.parentPhone }).eq('id', userId);
+      if (PROFILE.dob) PROFILE.idLocked = true;
+    } catch (e) {
+      console.error('[SwimFest] profile save error:', e.message);
+      if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = '<i class="fas fa-save"></i> Save changes'; }
+      showToast("Couldn't save your changes. Check your connection and try again.", 'warn');
+      return;
+    }
   }
 
+  if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = '<i class="fas fa-save"></i> Save changes'; }
   closeEdit();
   renderHeader(); renderDetails(); renderAcademy();
-  showToast('Profile updated successfully.','success');
+  showToast('Profile saved.','success');
 };
 
 async function getAcademyId(name) {
@@ -565,8 +589,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   initEditExtras();
 
   $('editProfileBtn').addEventListener('click', () => {
-    $('editName').value        = PROFILE.name;
-    $('editPhone').value       = PROFILE.parentPhone;
+    // No swimmer saved yet: don't pre-fill the parent's own name as the swimmer
+    $('editName').value        = PROFILE.hasSwimmer ? PROFILE.name : '';
+    $('editParentName').value  = PROFILE.parentName || '';
+    $('editPhone').value       = (PROFILE.parentPhone || '').replace(/^\+?91(?=\d{10}$)/, '');
     $('editEmail').value       = PROFILE.parentEmail;
     $('editSerial').value      = PROFILE.serialNo && PROFILE.serialNo !== '—' ? PROFILE.serialNo : '';
     $('editSchool').value      = PROFILE.schoolName || '';
@@ -578,6 +604,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     editGender = (PROFILE.gender === 'Girl') ? 'Girl' : 'Boy';
     document.querySelectorAll('.pf-gender-btn').forEach(b =>
       b.classList.toggle('active', b.dataset.gender === editGender));
+
+    // Locked once saved: the age group depends on them
+    const locked = !!PROFILE.idLocked;
+    document.querySelectorAll('.pf-gender-btn').forEach(b => { b.disabled = locked; });
+    const dobEl = $('editDob');
+    dobEl.disabled = locked;
+    const dobBtn = dobEl.nextElementSibling && dobEl.nextElementSibling.classList.contains('sfd-btn') ? dobEl.nextElementSibling : null;
+    if (dobBtn) dobBtn.disabled = locked;
+    $('editLockNote').hidden = !locked;
 
     updateEditDerived();
     populateEditAcademy();

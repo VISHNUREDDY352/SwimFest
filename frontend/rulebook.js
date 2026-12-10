@@ -48,7 +48,7 @@
         html: `
           <table class="rb-table">
             <thead><tr><th>Age group</th><th>Born in</th><th>Age on 31 Dec ${year}</th></tr></thead>
-            <tbody>${groups.map(([g, lo, hi]) => `<tr><td><strong>${g}</strong></td><td>${year - hi} or ${year - lo}</td><td>${lo} or ${hi}</td></tr>`).join('')}</tbody>
+            <tbody>${groups.map(([g, lo, hi]) => `<tr><td><strong>${g}</strong></td><td>${year - hi}–${year - lo}</td><td>${lo}–${hi}</td></tr>`).join('')}</tbody>
           </table>
           <ul>
             <li>The age group comes from the date of birth. You can't choose it.</li>
@@ -229,7 +229,7 @@
         <div class="rb-left">
           <div class="rb-left-head">
             <span class="rb-left-title"><i class="fas fa-book-open"></i> Contents</span>
-            <button type="button" class="rb-link" data-rb-close><i class="fas fa-times"></i> Close book</button>
+            <button type="button" class="rb-link" data-rb-close><i class="fas fa-times"></i> Close</button>
           </div>
           <label class="rb-search">
             <i class="fas fa-search" aria-hidden="true"></i>
@@ -289,7 +289,7 @@
     page = to;
     const update = () => {
       const p = root.querySelector('[data-rb-page]');
-      if (p) p.innerHTML = chapterHtml(page);
+      if (p) { p.innerHTML = chapterHtml(page); p.scrollTop = 0; }   // each chapter starts at its top
       root.querySelector('[data-rb-toc]').innerHTML = tocHtml();
       root.querySelector('[data-rb-prev]').disabled = page === 0;
       root.querySelector('[data-rb-next]').disabled = page === book.length - 1;
@@ -307,8 +307,10 @@
     sheet.setAttribute('aria-hidden', 'true');
     sheet.innerHTML = `<div class="rb-page">${forward ? oldHtml : chapterHtml(page)}</div>`;
     sheet.style.height = pageEl.offsetHeight + 'px';
+    const oldScroll = pageEl.scrollTop;
     if (forward) update();
     pageEl.parentElement.appendChild(sheet);
+    if (forward) sheet.firstElementChild.scrollTop = oldScroll;   // the leaving page keeps its place
     const done = () => {
       sheet.remove();
       if (!forward) update();
@@ -340,6 +342,14 @@
   }
 
   // ── Wiring (delegated, so redraws need no rebinding) ────────
+  // Bring the whole book on screen if part of it is hidden
+  function keepInView() {
+    const b = root.querySelector('.rb-book');
+    if (!b) return;
+    const r = b.getBoundingClientRect();
+    if (r.top < 60 || r.bottom > window.innerHeight) b.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' });
+  }
+
   function open(i, how) {
     page = Math.max(0, Math.min(book.length - 1, i || 0));
     const focus = how || true;
@@ -347,8 +357,8 @@
     if (view === 'cover' && cover && !reduceMotion()) {
       busy = true;
       cover.classList.add('is-opening');
-      setTimeout(() => { busy = false; drawBook(focus); }, 520);
-    } else drawBook(focus);
+      setTimeout(() => { busy = false; drawBook(focus); keepInView(); }, 520);
+    } else { drawBook(focus); keepInView(); }
   }
 
   function wire() {
@@ -363,7 +373,7 @@
         const to = Number(b.getAttribute('data-rb-go'));
         if (to === page) return;
         turn(to);
-        if (window.innerWidth < 760) root.querySelector('.rb-right').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
+        keepInView();
       }
       else if (b.hasAttribute('data-rb-next')) turn(page + 1);
       else if (b.hasAttribute('data-rb-prev')) turn(page - 1);

@@ -253,7 +253,7 @@ window.downloadHeatSheet = function() {
     rows.push(METHOD === 'manual' ? [...base, r.finish_time_ms != null ? fmtTime(r.finish_time_ms) : '', r.status || 'OK', r.dq_code || ''] : base);
   }));
   const header = ['Pool', 'Event no', 'Event', 'Category', 'Gender', 'Heat', 'Lane', 'Swimmer', 'Academy', 'Seed time'];
-  if (METHOD === 'manual') header.push('Finish time (MM:SS.ss)', 'Status (OK/DNS/DNF/DQ)', 'DQ code');
+  if (METHOD === 'manual') header.push('Finish time (MM:SS.hh)', 'Status (OK/DNS/DNF/DQ)', 'DQ code');
   downloadCsv(`${safeName(MEET.title)}_${METHOD === 'manual' ? 'result_sheet' : 'heat_sheet'}.csv`, header, rows);
   showToast(`Downloaded ${HEATS.length} heats.`, 'success');
 };

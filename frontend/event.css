@@ -618,7 +618,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
 }
 
 /* Organizer-uploaded meet poster */
-.event-poster { display: block; width: 100%; max-height: 22rem; object-fit: cover; border-radius: 12px; margin-bottom: 1rem; }
+.event-poster { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; margin-bottom: 1rem; }
 .event-poster[hidden] { display: none; }
 
 /* ===== Phones and small tablets (the sticky Register bar shows up to 900px) ===== */
@@ -631,3 +631,11 @@ html, body { overflow-x: hidden; max-width: 100%; }
     .event-bottom-nav .btn-continue { display: none; }
     .event-bottom-nav .btn-back { width: 100%; justify-content: center; }
 }
+
+/* Birth-year checker under the age table */
+.ev-elig { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #f4f7fd; border: 1px solid #dbe5f5; }
+.ev-elig label { display: block; font-weight: 600; font-size: .9rem; color: #0f172a; margin-bottom: 6px; }
+.ev-elig input { width: 120px; max-width: 100%; padding: 8px 10px; border: 1px solid #c5d2e8; border-radius: 8px; font: inherit; font-size: 1rem; }
+.ev-elig-result { margin: 8px 0 0; font-size: .9rem; min-height: 1.2em; }
+.ev-elig-result.is-ok { color: #067647; }
+.ev-elig-result.is-no { color: #b42318; }

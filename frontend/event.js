@@ -68,8 +68,8 @@ document.addEventListener('keydown', (e) => {
   function setText(id, txt) { const el = document.getElementById(id); if (el && txt) el.textContent = txt; }
   const escHtml = SF.esc;
   const STATUS_LABEL = {
-    PUBLISHED: 'Entries Open', CLOSED: 'Closing Soon', LOCKED: 'Live Now',
-    COMPLETED: 'Completed', PENDING_APPROVAL: 'Pending Approval', DRAFT: 'Draft',
+    PUBLISHED: 'Entries open', CLOSED: 'Entries closed', LOCKED: 'Live now',
+    COMPLETED: 'Completed', PENDING_APPROVAL: 'Waiting for approval', DRAFT: 'Draft',
   };
 
   // Birth years per age group, from the meet's own year (age on 31 Dec of that year).
@@ -78,14 +78,35 @@ document.addEventListener('keydown', (e) => {
     const year = t.start_date ? new Date(t.start_date).getFullYear() : new Date().getFullYear();
     const groups = [['U-10', 'Under-10', 8, 9], ['U-12', 'Under-12', 10, 11], ['U-14', 'Under-14', 12, 13], ['U-16', 'Under-16', 14, 15]];
     const rows = document.getElementById('evAgeRows');
-    if (rows) rows.innerHTML = groups.map(([code, name, lo, hi]) => `<tr>
-        <td><strong>${name} (${code})</strong></td>
-        <td>Born ${year - hi} or ${year - lo}</td>
-        <td>${lo}–${hi} Yrs</td></tr>`).join('');
+    if (rows) rows.innerHTML = groups.map(([code, , lo, hi]) => `<tr>
+        <td><strong>${code}</strong></td>
+        <td>${year - hi}–${year - lo}</td>
+        <td>${lo}–${hi} years</td></tr>`).join('');
     const list = document.getElementById('evAgeRuleList');
-    if (list) list.innerHTML = groups.map(([code, , lo, hi]) => `<li><strong>${code}:</strong> Born ${year - hi}–${year - lo}</li>`).join('');
-    setText('evAgeCutoff', `Age calculated as of 31 December ${year}`);
+    if (list) list.innerHTML = groups.map(([code, , lo, hi]) => `<li><strong>${code}:</strong> ${year - hi}–${year - lo}</li>`).join('');
+    setText('evAgeCutoff', `Age is worked out on 31 December ${year}.`);
     setText('evAgeYearText', `For ${year}:`);
+
+    // "Can my child enter?": birth year in, age group out
+    const yearBox = document.getElementById('evEligYear');
+    const answer = document.getElementById('evEligResult');
+    if (yearBox && answer && !yearBox.dataset.bound) {
+      yearBox.dataset.bound = '1';
+      yearBox.addEventListener('input', () => {
+        const born = parseInt(yearBox.value, 10);
+        answer.className = 'ev-elig-result';
+        if (!/^\d{4}$/.test(yearBox.value.trim())) { answer.textContent = ''; return; }
+        const age = year - born;
+        const g = groups.find(([, , lo, hi]) => age >= lo && age <= hi);
+        if (g) {
+          answer.classList.add('is-ok');
+          answer.innerHTML = `Yes. A swimmer born in ${born} races in <strong>${g[0]}</strong>.`;
+        } else {
+          answer.classList.add('is-no');
+          answer.textContent = `A swimmer born in ${born} turns ${age} in ${year}. This meet is for swimmers aged 8 to 15 (born ${year - 15} to ${year - 8}).`;
+        }
+      });
+    }
   }
 
   async function loadEvent() {
@@ -161,13 +182,13 @@ document.addEventListener('keydown', (e) => {
     document.querySelectorAll('.evCapN').forEach(el => { el.textContent = cap; });
     const swimUp = document.getElementById('evSwimUpRule');
     if (swimUp) swimUp.innerHTML = t.allow_swim_up
-      ? 'This meet allows <strong>Swim-Up</strong>: a swimmer may enter the next older age group instead of their own.'
-      : 'This meet enforces <strong>Single Category Only</strong>. Swim-Up is disabled. Swimmers can register only within their own age group.';
+      ? 'This meet allows <strong>swim-up</strong>: a swimmer may enter the next older age group instead of their own.'
+      : 'Swimmers race in <strong>their own age group only</strong> at this meet (no swim-up).';
     if (t.registration_deadline) setText('evScheduleNote', `The schedule is published after registration closes on ${fmtDate(t.registration_deadline)}.`);
 
     setText('evSwimUpLine', t.allow_swim_up
-      ? 'SWIM-UP ENABLED (compete in next age group allowed)'
-      : 'SINGLE CATEGORY ONLY (Swim-Up disabled for this meet)');
+      ? 'Swim-up allowed: a swimmer may race in the next older age group'
+      : 'Own age group only: no swim-up at this meet');
 
     // Point the register buttons at this tournament
     const regUrl = `register.html?t=${encodeURIComponent(t.tournament_id)}&from=event`;

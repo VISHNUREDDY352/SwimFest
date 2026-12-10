@@ -446,3 +446,10 @@
     .role-grid { grid-template-columns: 1fr; }
     .login-form-panel { padding: 28px 18px; }
 }
+
+/* One-tap "@gmail.com" helper under email boxes */
+.login-email-chip { display: inline-flex; align-items: center; margin: 6px 0 0; padding: 5px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px dashed #93b4f0; background: #eef4ff; color: #0041a6; font: inherit; font-size: .84rem; font-weight: 600; }
+.login-email-chip::before { content: 'Use '; font-weight: 400; color: #475467; margin-right: 3px; }
+.login-email-chip:hover { background: #e0ebff; }
+.login-email-chip[hidden] { display: none; }

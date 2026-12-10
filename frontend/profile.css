@@ -357,3 +357,19 @@
 }
 .pf-reg-pay:hover { filter: brightness(1.08); }
 .pf-reg-pay:disabled { opacity: 0.7; cursor: wait; }
+
+/* ── Edit profile: header and Save always visible, the form scrolls between them ── */
+.modal.pf-edit-modal { display: flex; flex-direction: column; max-height: min(92vh, 860px); max-height: min(92dvh, 860px); }
+.pf-edit-modal > .modal-header, .pf-edit-modal > .pf-edit-foot { flex: none; }
+.pf-edit-modal > .modal-body { flex: 1 1 auto; min-height: 0; max-height: none !important; overflow-y: auto; }
+.pf-edit-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 24px; border-top: 1px solid var(--gray-light);
+  background: #fff; box-shadow: 0 -6px 16px -12px rgba(6, 22, 49, .35); border-radius: 0 0 var(--radius) var(--radius); }
+.pf-edit-foot .pf-btn-primary { min-width: 9.5rem; justify-content: center; }
+.pf-edit-foot .pf-btn-primary:disabled { opacity: .7; cursor: progress; }
+.pf-lock-note { margin: 0; padding: 10px 12px; border-radius: 10px; background: #fff8e6; border: 1px solid #f5d48a; color: #6b4e00; font-size: .84rem; line-height: 1.5; }
+.pf-gender-btn:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 560px) {
+  .modal.pf-edit-modal { max-height: 100dvh; height: 100dvh; border-radius: 0; max-width: none !important; }
+  .pf-edit-foot { border-radius: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .pf-edit-foot .pf-btn { flex: 1; justify-content: center; }
+}

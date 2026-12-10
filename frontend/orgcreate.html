@@ -72,7 +72,7 @@
         .oc-sw.on { background:var(--ac-blue); }
         .oc-sw.on::after { left:calc(100% - 1.125rem - 3px); }
         .oc-poster { border:1.5px dashed #cbd5e1; border-radius:0.75rem; padding:0.875rem; display:flex; flex-direction:column; gap:0.75rem; }
-        .oc-poster img { width:100%; max-height:16rem; object-fit:cover; border-radius:0.5rem; }
+        .oc-poster img { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:0.5rem; background:#0b1f4d; }
         .oc-poster img[hidden] { display:none; }
         .oc-poster-empty { display:flex; align-items:center; gap:0.625rem; color:var(--ac-muted); font-size:0.84rem; }
         .oc-poster-empty i { font-size:1.4rem; color:#94a3b8; }
@@ -123,7 +123,7 @@
             .oc-slide-next, .oc-slide-prev, .oc-shake, .oc-done-icon { animation:none; }
         }
     </style>
-    <link rel="stylesheet" href="core/sf.css?v=14">
+    <link rel="stylesheet" href="core/sf.css?v=15">
 </head>
 <body class="ac-body">
 <div class="ac-shell" id="acShell">
@@ -257,7 +257,7 @@
                             <div class="oc-field"><span class="oc-label">Meet poster</span>
                                 <div class="oc-poster" id="posterBox">
                                     <img id="posterPreview" alt="Poster preview" hidden>
-                                    <div class="oc-poster-empty" id="posterEmpty"><i class="fas fa-image"></i><span>JPG, PNG or WebP, up to 5 MB. Shown at the top of the meet page.</span></div>
+                                    <div class="oc-poster-empty" id="posterEmpty"><i class="fas fa-image"></i><span>JPG, PNG or WebP, up to 5 MB. Best size: a wide 16:9 image (for example 1600 × 900). The preview shows how it will be cropped on the meet page.</span></div>
                                     <div class="oc-poster-actions">
                                         <button type="button" class="ac-btn ac-btn-ghost" id="posterPick"><i class="fas fa-upload"></i> Choose image</button>
                                         <button type="button" class="ac-btn ac-btn-ghost" id="posterRemove" hidden><i class="fas fa-trash-can"></i> Remove</button>
@@ -311,7 +311,7 @@
 </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
-    <script src="datepicker.js?v=3"></script>
+    <script src="datepicker.js?v=4"></script>
     <script src="supabase.js?v=7"></script>
     <script src="auth.js?v=16"></script>
     <script src="consolenav.js?v=10"></script>

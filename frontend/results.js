@@ -96,7 +96,7 @@ function hasResult(v) {
 
 function laneProblem(lane, v) {
   const ms = parseTime(v.time);
-  if (ms === undefined) return `L${lane.lane} ${lane.name}: "${v.time}" isn't a time (use MM:SS.ss)`;
+  if (ms === undefined) return `L${lane.lane} ${lane.name}: "${v.time}" isn't a time (use minutes:seconds.hundredths, e.g. 00:34.50)`;
   if (v.status === 'DQ' && !v.dq) return `L${lane.lane} ${lane.name}: DQ without a fault code`;
   return null;
 }
@@ -391,7 +391,7 @@ function renderGrid() {
       <td><span class="lr-lane">L${lane.lane}</span></td>
       <td><div class="lr-name">${escHtml(lane.name)}</div><div class="lr-sub">${escHtml(lane.members && lane.members.length > 1 ? lane.members.join(', ') : lane.academy)}</div></td>
       <td class="lr-sub" style="font-variant-numeric:tabular-nums;">${fmtTime(lane.seedMs) || 'NT'}</td>
-      <td><input type="text" class="lr-input ${timeCls}" data-field="time" value="${escHtml(out ? '' : v.time)}" placeholder="MM:SS.ss"
+      <td><input type="text" class="lr-input ${timeCls}" data-field="time" value="${escHtml(out ? '' : v.time)}" placeholder="e.g. 00:34.50"
             maxlength="9" inputmode="decimal" aria-label="Finish time lane ${lane.lane}" ${out || ro ? 'disabled' : ''}></td>
       <td><select class="lr-pick" data-field="status" aria-label="Status lane ${lane.lane}" ${ro ? 'disabled' : ''}>${statusOpts}</select></td>
       <td><select class="lr-pick" data-field="dq" aria-label="DQ code lane ${lane.lane}" ${v.status !== 'DQ' || ro ? 'disabled' : ''}>${dqOpts}</select></td>

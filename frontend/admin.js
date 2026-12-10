@@ -402,7 +402,7 @@ function startEdit(rowId, tr) {
   if (!row) return;
   tr.classList.add('row-editing');
 
-  tr.cells[6].innerHTML = `<input type="text" class="pl-edit-input" id="editSeed_${rowId}" value="${escHtml(row.seedTime)}" placeholder="MM:SS.ss or NT" maxlength="10" aria-label="Seed time">`;
+  tr.cells[6].innerHTML = `<input type="text" class="pl-edit-input" id="editSeed_${rowId}" value="${escHtml(row.seedTime)}" placeholder="e.g. 00:34.50 or NT" maxlength="10" aria-label="Seed time">`;
   tr.cells[3].innerHTML = `<select class="pl-edit-select" id="editCat_${rowId}" aria-label="Category">
       ${CATEGORIES.map(c => `<option value="${c.label}" ${row.category === c.label ? 'selected' : ''}>${row.gender === 'Girl' ? 'Girls' : 'Boys'} ${c.label}</option>`).join('')}
     </select>`;

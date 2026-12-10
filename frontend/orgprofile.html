@@ -31,7 +31,7 @@
         .op-error { color:#b91c1c; font-size:0.8rem; min-height:1rem; margin:0; }
         @media (max-width:900px) { .op-grid { grid-template-columns:minmax(0, 1fr); } }
     </style>
-    <link rel="stylesheet" href="core/sf.css?v=14">
+    <link rel="stylesheet" href="core/sf.css?v=15">
 </head>
 <body class="ac-body">
 <div class="ac-shell" id="acShell">
@@ -144,7 +144,7 @@
             <div class="modal-body" style="padding:20px 24px;">
                 <div class="op-form">
                     <div class="op-field"><label for="editName">Your name</label><input id="editName" class="op-input" maxlength="120" autocomplete="name"></div>
-                    <div class="op-field"><label for="editPhone">Phone</label><input id="editPhone" class="op-input" maxlength="15" inputmode="tel" autocomplete="tel"></div>
+                    <div class="op-field"><label for="editPhone">Phone</label><div class="sf-phone"><span class="sf-phone-cc" aria-hidden="true">+91</span><input id="editPhone" class="op-input" type="tel" maxlength="14" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit mobile number"></div></div>
                     <div class="op-field"><label for="editOrgName">Organization or club name</label><input id="editOrgName" class="op-input" maxlength="200"></div>
                     <div class="op-field"><label for="editCity">City</label><input id="editCity" class="op-input" maxlength="100"></div>
                     <p class="op-error" id="opEditError"></p>
@@ -160,6 +160,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
     <script src="supabase.js?v=7"></script>
     <script src="auth.js?v=16"></script>
-    <script src="orgprofile.js?v=3"></script>
+    <script src="orgprofile.js?v=4"></script>
 </body>
 </html>

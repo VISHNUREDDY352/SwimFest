@@ -45,7 +45,7 @@
             .ac-metrics { grid-template-columns:1fr; }
         }
     </style>
-    <link rel="stylesheet" href="core/sf.css?v=14">
+    <link rel="stylesheet" href="core/sf.css?v=15">
 </head>
 <body class="ac-body">
 <div class="ac-shell" id="acShell">
@@ -152,7 +152,7 @@
             <div class="modal-body" style="padding:20px 24px;">
                 <div class="sp-form">
                     <div class="sp-field"><label for="saEditName">Full name</label><input id="saEditName" class="sp-input" maxlength="120" autocomplete="name"></div>
-                    <div class="sp-field"><label for="saEditPhone">Phone</label><input id="saEditPhone" class="sp-input" maxlength="15" inputmode="tel" autocomplete="tel"></div>
+                    <div class="sp-field"><label for="saEditPhone">Phone</label><div class="sf-phone"><span class="sf-phone-cc" aria-hidden="true">+91</span><input id="saEditPhone" class="sp-input" type="tel" maxlength="14" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit mobile number"></div></div>
                     <p class="sp-error" id="saEditError"></p>
                 </div>
             </div>
@@ -167,6 +167,6 @@
     <script src="supabase.js?v=7"></script>
     <script src="auth.js?v=16"></script>
     <script src="consolenav.js?v=10"></script>
-    <script src="saprofile.js?v=4"></script>
+    <script src="saprofile.js?v=5"></script>
 </body>
 </html>

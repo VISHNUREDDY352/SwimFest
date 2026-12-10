@@ -103,7 +103,7 @@ function isValidSeedTime(val) {
   if (!val) return false;
   const v = val.trim().toUpperCase();
   if (v === 'NT') return true;
-  return /^\d{1,2}:\d{2}\.\d{1,2}$/.test(v);
+  return /^(\d{1,2}:)?\d{1,2}\.\d{1,3}$/.test(v);
 }
 
 function deriveCategory(dob) {
@@ -292,7 +292,7 @@ function validateStep1() {
 function renderEventGrid() {
   const { gender, category } = state.swimmerData;
   $('tagGender').textContent   = genderLabel(gender);
-  $('tagCategory').textContent = `CATEGORY: ${category}`;
+  $('tagCategory').textContent = `Age group ${category}`;
 
   const events = getFilteredEvents(gender, category);
   const list   = $('eventsList');
@@ -328,7 +328,7 @@ function renderEventGrid() {
           : isSelected
             ? `<div class="seed-time-group">
                  <input type="text" class="seed-input${isNT ? ' nt-mode' : ''}"
-                        data-seed-for="${ev.id}" placeholder="MM:SS.ms or NT"
+                        data-seed-for="${ev.id}" placeholder="e.g. 00:34.50 or NT"
                         maxlength="10" value="${escHtml(savedSeed)}">
                </div>`
             : `<span class="seed-placeholder-text">Select to enter seed time</span>`
@@ -418,7 +418,7 @@ function validateStep2() {
   const errors = [];
   Object.entries(state.selectedEvents).forEach(([, ev]) => {
     if (!ev.seedTime) errors.push(`${ev.name} — seed time required`);
-    else if (!isValidSeedTime(ev.seedTime)) errors.push(`${ev.name} — invalid format (use MM:SS.ms or NT)`);
+    else if (!isValidSeedTime(ev.seedTime)) errors.push(`${ev.name} — invalid time (use minutes:seconds.hundredths, e.g. 00:34.50, or NT)`);
   });
   if (state.imSelected) {
     const v = $('imSeedTime').value.trim();
@@ -449,15 +449,11 @@ function renderCheckout() {
   const d = state.swimmerData;
 
   /* ── A. Booking Summary ── */
-  const tourName = state.tournamentName || TOURNAMENT_NAME;
-  $('bsTournament').textContent  = tourName;
-  const regClose = state.regCloseDate && state.regCloseDate !== '—' ? state.regCloseDate : null;
-  $('bsRegClose').textContent    = regClose ? `Registration closes ${regClose}` : '';
   $('bsSwimmerName').textContent = d.fullName || '—';
   $('bsSwimmerMeta').innerHTML   =
     `${genderLabel(d.gender)} ${d.category}`;
   $('bsAcademy').innerHTML = `${d.academy ? escHtml(d.academy) : 'Unattached'}${d.schoolName ? '<br><span style="font-size:0.75rem;color:var(--gray);">School: ' + escHtml(d.schoolName) + '</span>' : ''}`;
-  $('bsCoach').textContent   = d.coach   ? `Coach: ${d.coach}` : 'None / Self-Coached';
+  $('bsCoach').textContent   = d.coach   ? `Coach: ${d.coach}` : 'No coach';
 
   /* ── B. Itemized Cart ── */
   const eventEntries = Object.values(state.selectedEvents);
@@ -497,8 +493,8 @@ function renderCheckout() {
 
   // Slots badge
   const slotsEl = $('cartSlotsBadge');
-  slotsEl.textContent = `${eventEntries.length} of ${MAX_INDIV_EVENTS} events used`;
-  slotsEl.classList.toggle('full', eventEntries.length === MAX_INDIV_EVENTS);
+  if (slotsEl) slotsEl.textContent = `${eventEntries.length} of ${MAX_INDIV_EVENTS} events used`;
+  if (slotsEl) slotsEl.classList.toggle('full', eventEntries.length === MAX_INDIV_EVENTS);
 
   // Relay row
   if (state.relaySelected) {
@@ -624,7 +620,7 @@ function refreshDeclUI() {
   const docsMissing = Object.keys(DOC_UI).filter(k => !docReady(k)).length;
   $('declProgressText').textContent = `${count} of 4 declarations accepted` +
     (docsMissing ? ` · ${docsMissing} document${docsMissing === 1 ? '' : 's'} still to upload` : '');
-  $('declProgressFill').style.width = `${count * 25}%`;
+  if ($('declProgressFill')) $('declProgressFill').style.width = `${count * 25}%`;
 
   // Gate the submit button: every declaration ticked AND both documents attached
   const ready = allSet && allDocsReady();
@@ -700,10 +696,12 @@ function handleSaveSuccess() {
 // ── Persist swimmer + booking + event_entries to Supabase ─────
 // "00:39.20" → 39200 ms ("00:39.2" → 39200); NT → null
 function seedTimeToMs(t) {
-  if (!t || t.toUpperCase() === 'NT') return null;
-  const m = t.match(/^(\d{1,2}):(\d{2})\.(\d{1,2})$/);
+  if (!t || t.trim().toUpperCase() === 'NT') return null;
+  // "00:34.50", "0:34.5", "34.50" and "00:34.505" (rounded to hundredths) all work
+  const m = t.trim().match(/^(?:(\d{1,2}):)?(\d{1,2})\.(\d{1,3})$/);
   if (!m) return null;
-  return parseInt(m[1])*60000 + parseInt(m[2])*1000 + parseInt(m[3].padEnd(2,'0')) * 10;
+  const hundredths = Math.round(parseInt(m[3].padEnd(3, '0')) / 10);
+  return parseInt(m[1] || '0')*60000 + parseInt(m[2])*1000 + hundredths * 10;
 }
 
 function parseEventName(name) {
@@ -911,7 +909,7 @@ function renderSuccessReceipt() {
     { label: 'Nationality',     value: d.nationality || 'Indian' },
     { label: 'Blood Group',     value: d.bloodGroup || '—' },
     { label: 'Serial / ID No.', value: d.serialNo || d.idRef || '—' },
-    { label: 'Coach',           value: d.coach      || 'None / Self-Coached' },
+    { label: 'Coach',           value: d.coach      || 'No coach' },
   ];
   $('receiptSwimmerDetails').innerHTML = swimmerFields.map(f => `
     <div class="receipt-field">

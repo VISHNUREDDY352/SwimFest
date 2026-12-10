@@ -10,10 +10,9 @@
 
 (function () {
   const esc = SF.esc;
-  const PAGE = 9;
   const PHASES = { upcoming: 'Scheduled', ongoing: 'Live', past: 'Completed' };
 
-  let ROWS = [], TAB = 'upcoming', SHOWN = PAGE, SIGNATURE = '', userPickedTab = false;
+  let ROWS = [], TAB = 'upcoming', SIGNATURE = '', userPickedTab = false;
   const $ = id => document.getElementById(id);
 
   // ── Formatting ─────────────────────────────────────────────
@@ -81,14 +80,13 @@
       </article>`;
   }
 
-  function hostCard() {
-    return `
-      <article class="hp-card hp-card-host">
-        <span class="hp-f-icon"><i class="fas fa-plus-circle"></i></span>
-        <h3>Your meet could be here</h3>
-        <p>Publish your meet in ${esc(SF.state.get())}, take entries and payments online, and share live results.</p>
-        <a class="sf-btn sf-btn-cta" data-sx-host href="${SF.hostHref()}"><i class="fas fa-plus-circle"></i> Host an event</a>
-      </article>`;
+  // Show an arrow only when there is more to see that way
+  function updateRowButtons() {
+    const grid = $('meetGrid'), prev = $('rowPrev'), next = $('rowNext');
+    if (!grid || !prev) return;
+    const max = grid.scrollWidth - grid.clientWidth;
+    prev.hidden = grid.scrollLeft <= 4;
+    next.hidden = max <= 4 || grid.scrollLeft >= max - 4;
   }
 
   function empty() {
@@ -143,11 +141,9 @@
     if (!rows.length) {
       grid.innerHTML = q ? `<div class="hp-empty"><h3>No meets match “${esc($('meetSearch').value)}”</h3><p>Check the spelling or clear the search.</p></div>` : empty();
     } else {
-      grid.innerHTML = rows.slice(0, SHOWN).map(card).join('') + (TAB === 'upcoming' && !q ? hostCard() : '');
+      grid.innerHTML = rows.map(card).join('');
     }
-    const more = $('meetMore');
-    more.hidden = rows.length <= SHOWN;
-    if (!more.hidden) more.innerHTML = `Show ${Math.min(PAGE, rows.length - SHOWN)} more <i class="fas fa-chevron-down"></i>`;
+    updateRowButtons();
   }
 
   function selectTab(tab, rerender = true) {
@@ -158,7 +154,7 @@
       b.tabIndex = on ? 0 : -1;
       if (on) $('meetGrid').setAttribute('aria-labelledby', b.id);
     });
-    if (rerender) { SHOWN = PAGE; render(); }
+    if (rerender) { $('meetGrid').scrollLeft = 0; render(); }
   }
 
   // ── Load ───────────────────────────────────────────────────
@@ -177,7 +173,7 @@
       return;
     }
     ROWS = data || [];
-    SHOWN = PAGE;
+    $('meetGrid').scrollLeft = 0;
     render();
   }
 
@@ -237,8 +233,23 @@
       const go = e.target.closest('[data-go-tab]');
       if (go) { userPickedTab = true; selectTab(go.dataset.goTab); }
     });
-    $('meetSearch').addEventListener('input', SF.debounce ? SF.debounce(() => { SHOWN = PAGE; render(); }, 150) : () => { SHOWN = PAGE; render(); });
-    $('meetMore').addEventListener('click', () => { SHOWN += PAGE; render(); });
+    const searchNow = () => { $('meetGrid').scrollLeft = 0; render(); };
+    $('meetSearch').addEventListener('input', SF.debounce ? SF.debounce(searchNow, 150) : searchNow);
+    // "How it works" on phones: Parents / Organizers switch
+    document.querySelectorAll('.hp-how-switch [data-how]').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelector('.hp-how-grid').dataset.show = btn.dataset.how;
+      document.querySelectorAll('.hp-how-switch [data-how]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    }));
+    // The footer's "See how it works" link opens the organizer steps
+    if (location.hash === '#host') document.querySelector('.hp-how-switch [data-how="host"]')?.click();
+
+    // Row arrows: move one "page" of cards at a time
+    const grid = $('meetGrid');
+    const step = dir => grid.scrollBy({ left: dir * Math.max(grid.clientWidth * 0.9, 280), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    $('rowPrev').addEventListener('click', () => step(-1));
+    $('rowNext').addEventListener('click', () => step(1));
+    grid.addEventListener('scroll', updateRowButtons, { passive: true });
+    window.addEventListener('resize', updateRowButtons);
   });
 
   window.loadTournaments = load;

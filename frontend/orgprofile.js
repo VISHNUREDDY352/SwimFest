@@ -103,7 +103,7 @@
   // ── Edit modal ──
   function openEdit() {
     $('editName').value    = session.name || '';
-    $('editPhone').value   = (profile && profile.phone) || '';
+    $('editPhone').value   = ((profile && profile.phone) || '').replace(/^\+?91(?=\d{10}$)/, '');
     $('editOrgName').value = org ? org.org_name : '';
     $('editCity').value    = org ? (org.city || '') : '';
     $('opEditError').textContent = '';
@@ -124,13 +124,14 @@
     const err = msg => { $('opEditError').textContent = msg; };
 
     if (!name) return err('Enter your name.');
-    if (phone && !/^[\d\s+\-]{8,15}$/.test(phone)) return err('Enter a valid phone number.');
+    const digits = phone.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+    if (phone && !/^[6-9]\d{9}$/.test(digits)) return err('Enter a 10-digit Indian mobile number, e.g. 98765 43210.');
     if (!window.sb || !session.userId) return err('Not connected. Refresh the page and try again.');
 
     const btn = $('opSaveBtn');
     btn.disabled = true;
     try {
-      const { error: pErr } = await window.sb.from('profiles').update({ full_name: name, phone }).eq('id', session.userId);
+      const { error: pErr } = await window.sb.from('profiles').update({ full_name: name, phone: digits ? '+91' + digits : '' }).eq('id', session.userId);
       if (pErr) return err('Could not save your details: ' + pErr.message);
 
       if (org && orgName) {

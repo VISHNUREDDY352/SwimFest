@@ -137,8 +137,15 @@
 
   // A printable result sheet; the browser's "Save as PDF" makes the file
   function printBook(ev) {
-    const w = window.open('', '_blank');
-    if (!w) { alert('Please allow pop-ups for this site to download the result sheet.'); return; }
+    // Print from a hidden frame on this page, so pop-up blockers can't stop it
+    document.getElementById('lvPrintFrame')?.remove();
+    const frame = document.createElement('iframe');
+    frame.id = 'lvPrintFrame';
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+    document.body.appendChild(frame);
+    const w = frame.contentWindow;
+    w.document.open();
     w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(MEET.title)} – Event ${ev.no} ${esc(ev.title)}</title>
       <style>${R.css()}
         body{font-family:Inter,Arial,sans-serif;color:#0f172a;margin:24px}
@@ -148,8 +155,9 @@
       <body><h1>${esc(MEET.title)}</h1>
       <div class="meta">${esc(MEET.venue_name || '')}${MEET.city ? ', ' + esc(MEET.city) : ''} · Official results · printed ${new Date().toLocaleString('en-IN')}</div>
       ${R.eventHtml(ev, true)}
-      <script>window.onload=function(){window.print();}<\/script></body></html>`);
+      </body></html>`);
     w.document.close();
+    setTimeout(() => { w.focus(); w.print(); }, 250);
   }
 
   async function refresh() {

@@ -113,32 +113,36 @@
           <p>The home of competitive swimming in India: find a meet, enter in minutes, follow every heat live.</p>
         </div>
         <nav class="sx-foot-col" aria-label="Explore">
-          <h3>Explore</h3>
-          <a href="index.html#meets">All meets</a>
+          <h3><button type="button" class="sx-foot-toggle" aria-expanded="false" aria-controls="sxFoot1">Explore</button></h3>
+          <div class="sx-foot-links" id="sxFoot1"><a href="index.html#meets">All meets</a>
           <a href="live.html">Live results</a>
           <a href="heatsheets.html">Heat sheets</a>
           <a href="leaderboard.html">Leaderboard</a>
+          </div>
         </nav>
         <nav class="sx-foot-col" aria-label="For parents and swimmers">
-          <h3>Parents &amp; swimmers</h3>
-          <a href="login.html?as=swimmer">Create an account</a>
+          <h3><button type="button" class="sx-foot-toggle" aria-expanded="false" aria-controls="sxFoot2">Parents &amp; swimmers</button></h3>
+          <div class="sx-foot-links" id="sxFoot2"><a href="login.html?as=swimmer">Create an account</a>
           <a href="profile.html">My registrations</a>
           <a href="search.html">Find a swimmer</a>
           <a href="academy.html">Academies &amp; coaches</a>
+          </div>
         </nav>
         <nav class="sx-foot-col" aria-label="For organizers">
-          <h3>Organizers</h3>
-          <a data-sx-host href="${SF.hostHref()}">Host an event</a>
+          <h3><button type="button" class="sx-foot-toggle" aria-expanded="false" aria-controls="sxFoot3">Organizers</button></h3>
+          <div class="sx-foot-links" id="sxFoot3"><a data-sx-host href="${SF.hostHref()}">Host an event</a>
           <a href="index.html#host">Why SwimFest</a>
           <a href="login.html?as=organizer">Organizer sign up</a>
           <a href="orgdashboard.html">Organizer dashboard</a>
+          </div>
         </nav>
         <nav class="sx-foot-col" aria-label="Legal and support">
-          <h3>Legal &amp; support</h3>
-          <a href="index.html#faq">Help &amp; FAQ</a>
+          <h3><button type="button" class="sx-foot-toggle" aria-expanded="false" aria-controls="sxFoot4">Legal &amp; support</button></h3>
+          <div class="sx-foot-links" id="sxFoot4"><a href="index.html#faq">Help &amp; FAQ</a>
           <a href="legal.html#terms">Terms of service</a>
           <a href="legal.html#privacy">Privacy policy</a>
           <a href="legal.html#refund">Refund &amp; cancellation</a>
+          </div>
         </nav>
       </div>
       <div class="sx-foot-bottom">
@@ -289,6 +293,22 @@
         if (anchor) anchor.insertAdjacentElement('afterend', f); else body.appendChild(f);
       }
     }
+
+    // Footer link groups fold away on phones: tap a heading to open it
+    const footMq = matchMedia('(max-width: 640px)');
+    const footToggles = () => document.querySelectorAll('.sx-foot-toggle');
+    const syncFoot = () => footToggles().forEach(t => {
+      if (footMq.matches) { t.removeAttribute('tabindex'); t.setAttribute('aria-expanded', String(t.closest('.sx-foot-col').classList.contains('is-open'))); }
+      else { t.setAttribute('tabindex', '-1'); t.removeAttribute('aria-expanded'); }
+    });
+    footToggles().forEach(t => t.addEventListener('click', () => {
+      if (!footMq.matches) return;
+      const col = t.closest('.sx-foot-col');
+      col.classList.toggle('is-open');
+      t.setAttribute('aria-expanded', String(col.classList.contains('is-open')));
+    }));
+    if (footMq.addEventListener) footMq.addEventListener('change', syncFoot);
+    syncFoot();
 
     // Wiring
     const menuBtn = document.getElementById('sxMenuBtn');

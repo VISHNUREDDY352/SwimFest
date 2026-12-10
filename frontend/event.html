@@ -6,13 +6,13 @@
     <script src="core/sf.js?v=2"></script>
     <script src="core/icons.js?v=3"></script>
     <script src="core/components.js?v=2"></script>
-    <script src="core/shell.js?v=4"></script>
+    <script src="core/shell.js?v=5"></script>
     <script src="core/help.js?v=6"></script>
     <title>Golden Non-Medalist Swimming Championship 2026 | SwimFest</title>
     <link rel="stylesheet" href="styles.css?v=24">
-    <link rel="stylesheet" href="event.css?v=6">
-    <link rel="stylesheet" href="rulebook.css?v=3">
-    <link rel="stylesheet" href="core/sf.css?v=14">
+    <link rel="stylesheet" href="event.css?v=7">
+    <link rel="stylesheet" href="rulebook.css?v=5">
+    <link rel="stylesheet" href="core/sf.css?v=15">
 </head>
 <body>
     <!-- Sticky Navigation Header -->
@@ -87,7 +87,7 @@
                             <h1 class="event-main-title" id="evTitle">Loading tournament…</h1>
                             <p class="event-hosted-by" id="evHostedBy">Hosted by: Tamil Nadu Amateur Aquatic Association</p>
                         </div>
-                        <span class="event-status-badge status-open" id="evStatusBadge">Entries Open</span>
+                        <span class="event-status-badge status-open" id="evStatusBadge">Entries open</span>
                         <!-- Shown while racing (and after): the public live timing board -->
                         <a href="live.html" id="evLiveBtn" hidden
                            style="align-items:center;gap:6px;margin-left:8px;padding:6px 14px;border-radius:999px;background:#0f2942;color:#fff;font-weight:700;font-size:0.85rem;text-decoration:none;border:2px solid #22d3ee;">
@@ -120,24 +120,29 @@
 
                 <!-- Age Group Eligibility Rules -->
                 <div class="event-detail-card">
-                    <h2 class="detail-card-title"><i class="fas fa-users-cog"></i> Age Group Eligibility Rules</h2>
+                    <h2 class="detail-card-title"><i class="fas fa-users-cog"></i> Who can enter</h2>
                     <p class="detail-note" id="evAgeCutoff">Age is worked out on 31 December of the meet year.</p>
                     <table class="age-group-table">
                         <thead>
                             <tr>
                                 <th>Category</th>
-                                <th>Birth Date Range</th>
+                                <th>Born in</th>
                                 <th>Age</th>
                             </tr>
                         </thead>
                         <tbody id="evAgeRows"></tbody>
                     </table>
+                    <div class="ev-elig">
+                        <label for="evEligYear">Check your swimmer: year of birth</label>
+                        <input type="text" id="evEligYear" inputmode="numeric" maxlength="4" placeholder="e.g. 2014" autocomplete="off">
+                        <p class="ev-elig-result" id="evEligResult" aria-live="polite"></p>
+                    </div>
                     <p class="detail-note" style="margin-top:12px;"><a href="#rules" data-open-rules><i class="fas fa-book"></i> Read the full rule book</a></p>
                 </div>
 
                 <!-- Non-Medalist Eligibility Guidelines -->
                 <div class="event-detail-card alert-card">
-                    <h2 class="detail-card-title"><i class="fas fa-exclamation-triangle"></i> Strict Non-Medalist Eligibility Guidelines</h2>
+                    <h2 class="detail-card-title"><i class="fas fa-exclamation-triangle"></i> Non-medalist rule</h2>
                     <div class="alert-box">
                         <div class="alert-item danger">
                             <i class="fas fa-ban"></i>
@@ -283,7 +288,7 @@
     <script src="auth.js?v=16"></script>
     <script src="meetstate.js?v=1"></script>
     <script src="eventresults.js?v=3"></script>
-    <script src="rulebook.js?v=3"></script>
-    <script src="event.js?v=15"></script>
+    <script src="rulebook.js?v=6"></script>
+    <script src="event.js?v=17"></script>
 </body>
 </html>
