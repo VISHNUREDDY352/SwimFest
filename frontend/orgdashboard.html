@@ -6,7 +6,7 @@
     <script src="core/sf.js?v=2"></script>
     <script src="core/icons.js?v=3"></script>
     <script src="core/components.js?v=2"></script>
-    <script src="core/help.js?v=6"></script>
+    <script src="core/help.js?v=7"></script>
     <script src="embed.js?v=3"></script>
     <title>Organizer Dashboard — SwimFest Host Portal</title>
     <script src="guard.js?v=5" data-roles="organizer,super_admin"></script>
@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="dashboard.css?v=2">
     <link rel="stylesheet" href="console.css?v=6">
     <link rel="stylesheet" href="core/sf.css?v=15">
+    <link rel="stylesheet" href="insights.css?v=1">
 </head>
 <body class="ac-body">
 <div class="ac-shell" id="acShell">
@@ -31,6 +32,7 @@
 
         <nav class="ac-side-group">
             <a href="#top" class="ac-side-link active" data-nav="top"><i class="fas fa-table-columns"></i> Overview</a>
+            <a href="#insights" class="ac-side-link" data-nav="insights"><i class="fas fa-chart-bar"></i> Dashboard</a>
             <a href="#myMeets" class="ac-side-link" data-nav="myMeets"><i class="fas fa-trophy"></i> My meets <span class="ac-side-mini" id="orgMeetsCount">0</span></a>
         </nav>
 
@@ -97,6 +99,16 @@
                 </div>
             </div>
 
+            <!-- Dashboard: charts for this organizer's own meets -->
+            <section class="ac-card" id="insights" aria-labelledby="insightsTitle" style="margin-bottom:1.25rem;">
+                <div class="ac-card-head">
+                    <div>
+                        <h2 class="ac-card-title" id="insightsTitle" data-help="orgInsights">Dashboard</h2>
+                    </div>
+                </div>
+                <div id="orgInsights"></div>
+            </section>
+
             <!-- My meets -->
             <section class="ac-card" id="myMeets" aria-labelledby="myMeetsTitle">
                 <div class="ac-card-head">
@@ -153,6 +165,9 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
     <script src="supabase.js?v=7"></script>
     <script src="auth.js?v=16"></script>
-    <script src="orgdashboard.js?v=8"></script>
+    <script src="meetstate.js?v=1"></script>
+    <script src="core/charts.js?v=1"></script>
+    <script src="insights.js?v=1"></script>
+    <script src="orgdashboard.js?v=9"></script>
 </body>
 </html>

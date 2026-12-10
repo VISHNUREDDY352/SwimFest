@@ -6,7 +6,7 @@
     <script src="core/sf.js?v=2"></script>
     <script src="core/icons.js?v=3"></script>
     <script src="core/components.js?v=2"></script>
-    <script src="core/help.js?v=6"></script>
+    <script src="core/help.js?v=7"></script>
     <title>Super Admin Console — SwimFest</title>
     <script src="guard.js?v=5" data-roles="super_admin"></script>
     <link rel="stylesheet" href="styles.css?v=24">
@@ -355,6 +355,7 @@
         .sa-btn-review:hover { background:#bae6fd; color:#075985; }
     </style>
     <link rel="stylesheet" href="core/sf.css?v=15">
+    <link rel="stylesheet" href="insights.css?v=1">
 </head>
 <body class="sa-body" data-no-back>
 <div class="sa-shell" id="saShell">
@@ -370,6 +371,7 @@
         </a>
 
         <nav class="sa-side-group" aria-label="Console">
+            <button class="sa-side-link sa-nav-tab" data-tab="insights"><i class="fas fa-chart-bar"></i> Dashboard</button>
             <button class="sa-side-link sa-nav-tab" data-tab="dashboard"><i class="fas fa-clipboard-check"></i> Approvals
                 <span class="sa-side-count" id="saTotalPending">0</span></button>
             <button class="sa-side-link sa-nav-tab" data-tab="meets"><i class="fas fa-trophy"></i> All meets</button>
@@ -538,6 +540,10 @@
             </div>
 
             <!-- TAB 2: ALL MEETS -->
+            <div class="sa-tab-panel" id="panel-insights" data-tab-panel="insights" data-title="Dashboard">
+                <div id="saInsights"></div>
+            </div>
+
             <div class="sa-tab-panel" id="panel-meets" data-tab-panel="meets" data-title="All meets">
                 <p class="sm-summary" id="allMeetsSummary" aria-live="polite">Loading meets…</p>
                 <section class="sf-section" id="allMeetsSection" aria-label="Meets">
@@ -757,7 +763,9 @@
     <script src="governance.js?v=1"></script>
     <script src="swimmerdocs.js?v=1"></script>
     <script src="entryapprovals.js?v=2"></script>
-    <script src="superadmin.js?v=37"></script>
+    <script src="core/charts.js?v=1"></script>
+    <script src="insights.js?v=1"></script>
+    <script src="superadmin.js?v=38"></script>
     <script src="salogs.js?v=1"></script>
 </body>
 </html>

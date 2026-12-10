@@ -323,4 +323,6 @@ document.addEventListener('DOMContentLoaded', ()=>{
   if (sess && sess.userId) $('orgIdBadge').textContent = 'Organizer · ID ' + String(sess.userId).slice(0, 8).toUpperCase();
   loadOrgPipeline();
   loadPayouts();
+  // Charts for this organizer's meets (the tiles above already cover the headline numbers)
+  if (sess && sess.userId && window.SFInsights) SFInsights.mount($('orgInsights'), { scope: 'mine', userId: sess.userId, tiles: false });
 });

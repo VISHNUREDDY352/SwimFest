@@ -990,7 +990,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ── Sidebar navigation (tabs + approval queues) ──────────────
-const VALID_TABS = ['dashboard', 'meets', 'financials', 'history', 'logs', 'team'];
+const VALID_TABS = ['insights', 'dashboard', 'meets', 'financials', 'history', 'logs', 'team'];
 
 // `sub` is shown under the tabs; it also becomes each tab's hover tooltip (see initTabs)
 const QUEUE_META = {
@@ -1082,11 +1082,13 @@ function switchTab(tabKey) {
   });
   const titleEl = $('saPageTitle');
   if (titleEl) titleEl.textContent = title;
-  const PAGE_HELP = { dashboard: 'saApprovals', meets: 'saMeets', financials: 'saFinancials', history: 'saHistory', logs: 'saLogs', team: 'saTeam' };
+  const PAGE_HELP = { insights: 'saInsights', dashboard: 'saApprovals', meets: 'saMeets', financials: 'saFinancials', history: 'saHistory', logs: 'saLogs', team: 'saTeam' };
   if (titleEl && PAGE_HELP[tabKey]) SF.Info.attach(titleEl, PAGE_HELP[tabKey]);
 
   // Team is about people, not meets: no Emergency notice / Create meet buttons there
-  document.querySelector('.sa-head-actions').hidden = ['team', 'history', 'logs'].includes(tabKey);
+  document.querySelector('.sa-head-actions').hidden = ['team', 'history', 'logs', 'insights'].includes(tabKey);
+  // Charts load the first time the Dashboard is opened
+  if (tabKey === 'insights' && window.SFInsights) SFInsights.mount($('saInsights'), { scope: 'all' });
   document.querySelector('.sa-page-sub').hidden = tabKey !== 'dashboard';
   if (tabKey === 'team') loadTeam();
   if (tabKey === 'history') loadHistory();
