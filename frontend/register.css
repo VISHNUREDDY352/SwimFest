@@ -1993,3 +1993,8 @@
 
 /* A parent mid-registration doesn't need the organizer pitch in the footer */
 .reg-body .sx-foot-cta { display: none; }
+
+/* School and academy: one short note above the pair */
+.reg-pair-note { grid-column: 1 / -1; margin: 4px 0 -4px; font-size: .9rem; line-height: 1.5; color: var(--sf-muted, #475467); }
+.reg-pair-note strong { color: var(--sf-text, #0b1324); }
+.reg-select.error { border-color: var(--danger, #b42318); }

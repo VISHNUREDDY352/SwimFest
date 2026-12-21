@@ -1,12 +1,19 @@
 /* ============================================================
-   SwimFest — Swimmer Profile   profile.js
+   SwimFest — My profile   profile.js
+   One page per swimmer on the parent's account:
+     Overview  · stats, to-do list, coming-up meets, next race
+     My meets  · every entry, its approval and payment
+     Best times· fastest official time per race + recent races
+     Details   · swimmer and parent details (edit pop-up)
+   Laptops show the tabs as a side menu, phones as pill tabs.
    ============================================================ */
 'use strict';
 
 const $ = id => document.getElementById(id);
 const escHtml = SF.esc;
-// ── Age category derivation ───────────────────────────────────
-const MEET_YEAR = 2026;
+
+// ── Age group: the swimmer's age on 31 December of the meet year ──
+const MEET_YEAR = new Date().getFullYear();
 const PF_CATEGORIES = [
   { label:'U-10', minAge:8,  maxAge:9  },
   { label:'U-12', minAge:10, maxAge:11 },
@@ -21,200 +28,141 @@ function pfDeriveCategory(dob) {
 }
 let editGender = 'Boy';
 
-// ── Live profile object — starts empty, filled from the account ──
+// ── State ─────────────────────────────────────────────────────
+const PICK_KEY = 'swimfest_pf_swimmer';
+let SESSION = null;
+let PARENT = { name:'', phone:'', email:'' };
+let SWIMMERS = [];          // every swimmer row this account owns
+let CUR = null;             // the swimmer on screen (row) or null
+let REGISTRATIONS = [];     // every booking made by this account
+let ENTRIES = [];           // the current swimmer's races (+ heat and result)
+let LOAD_ERROR = '';
+
+// Shape the edit pop-up and the details list read from
 const PROFILE = {
-  name       : '',
-  swimmerId  : '—',
-  gender     : '—',
-  dob        : '',
-  category   : '—',
-  academy    : '',
-  coach      : '',
-  schoolName : '',
-  nationality: 'Indian',
-  bloodGroup : '',
-  parentName : '',
-  parentPhone: '',
-  parentEmail: '',
-  serialNo   : '',
-  city       : 'Tamil Nadu',
-  state      : 'Tamil Nadu',
-  stats      : { events:0, medals:0, pb:0, tournaments:0 },
+  name:'', gender:'', dob:'', category:'', academy:'', academyCity:'', schoolName:'',
+  nationality:'Indian', bloodGroup:'', serialNo:'', parentName:'', parentPhone:'', parentEmail:'',
+  idLocked:false, hasSwimmer:false,
 };
 
-// New accounts start with no history — populated from DB later.
-let PERSONAL_BESTS = [];
-let HISTORY        = [];
-let REGISTRATIONS  = [];
-
-// ── Render header ─────────────────────────────────────────────
 function initials(name){
   const t = (name||'?').trim();
   if (!t) return '?';
-  return t.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  return t.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 }
+const firstName = n => String(n || '').trim().split(/\s+/)[0] || 'your swimmer';
 
-// ── Load real account data (session + Supabase profile) ───────
-async function loadAccount() {
-  const s = window.SwimAuth ? window.SwimAuth.getSession() : null;
-  if (!s) return;
-
-  // From the login session
-  PROFILE.name        = (s.name || '').replace(/\s*\(Parent\)$/i,'') || (s.email ? s.email.split('@')[0] : 'Swimmer');
-  PROFILE.parentName  = PROFILE.name;
-  PROFILE.parentEmail = s.email || '';
-  PROFILE.parentPhone = s.phone || '';
-
-  // Enrich from Supabase profiles table (if available + logged in via Supabase)
-  if (window.sb && s.userId) {
-    try {
-      const { data: prof } = await window.sb
-        .from('profiles').select('full_name, phone, role').eq('id', s.userId).single();
-      if (prof) {
-        if (prof.full_name) { PROFILE.name = prof.full_name; PROFILE.parentName = prof.full_name; }
-        if (prof.phone)     PROFILE.parentPhone = prof.phone;
-      }
-
-      // If a swimmer record already exists for this account, load it
-      const { data: sw } = await window.sb
-        .from('swimmers').select('*').eq('owner_id', s.userId).limit(1).maybeSingle();
-      if (sw) {
-        PROFILE.name        = sw.full_name || PROFILE.name;
-        PROFILE.idLocked    = !!sw.date_of_birth;
-        PROFILE.hasSwimmer  = true;   // gender + DOB decide the age group: locked once saved
-        PROFILE.swimmerId   = sw.swimmer_id ? sw.swimmer_id.slice(0,8).toUpperCase() : PROFILE.swimmerId;
-        PROFILE.gender      = sw.gender || PROFILE.gender;
-        PROFILE.dob         = sw.date_of_birth || PROFILE.dob;
-        PROFILE.category    = sw.category ? `${sw.gender==='Girl'?'Girls':'Boys'} ${sw.category}` : PROFILE.category;
-        PROFILE.serialNo    = sw.sfi_serial_no || PROFILE.serialNo;
-        PROFILE.schoolName  = sw.school_name || PROFILE.schoolName;
-        PROFILE.nationality = sw.nationality || PROFILE.nationality;
-        PROFILE.bloodGroup  = sw.blood_group || PROFILE.bloodGroup;
-        PROFILE.parentName  = sw.parent_name  || PROFILE.parentName;
-        PROFILE.parentPhone = sw.parent_phone || PROFILE.parentPhone;
-        PROFILE.parentEmail = sw.parent_email || PROFILE.parentEmail;
-        PROFILE.status      = sw.status || 'APPROVED_ACTIVE';
-        PROFILE.rejectionNotes = sw.rejection_notes || '';
-      }
-    } catch (_) { /* table may be empty for a new user — fine */ }
-  }
-}
-
-function renderHeader() {
-  $('pfAvatar').textContent    = initials(PROFILE.name);
-  $('pfName').textContent      = PROFILE.name;
-  $('pfCategory').textContent  = PROFILE.category;
-  $('pfSwimmerId').textContent = PROFILE.swimmerId;
-  $('pfAcademy').textContent   = PROFILE.academy || 'Unattached';
-  const locEl = $('pfLocation');
-  if (locEl) locEl.textContent = `${PROFILE.city || 'Tamil Nadu'}, ${PROFILE.state || 'Tamil Nadu'}`;
-  $('statEvents').textContent      = PROFILE.stats.events;
-  $('statMedals').textContent      = PROFILE.stats.medals;
-  $('statPB').textContent          = PROFILE.stats.pb;
-  $('statTournaments').textContent = PROFILE.stats.tournaments;
-
-  // Accounts need no approval, so the pill only changes for a swimmer an
-  // admin declined under the old verification flow (event entries are
-  // approved instead; see My registrations)
-  const vEl = document.querySelector('.pf-verified');
-  if (vEl && PROFILE.status === 'REJECTED') {
-    vEl.className = 'pf-verified rejected';
-    vEl.title = PROFILE.rejectionNotes ? `Declined: ${PROFILE.rejectionNotes}` : 'Verification Declined by Admin';
-    vEl.style.cssText = 'background:#fde8e8;color:var(--danger);border:1px solid #fca5a5;';
-    vEl.innerHTML = '<i class="fas fa-times-circle"></i> Verification Declined';
-  }
-}
-
-// ── Render Personal Bests ─────────────────────────────────────
-function renderPBs() {
-  if (!PERSONAL_BESTS.length) {
-    $('pbGrid').innerHTML = `<div style="grid-column:1/-1;padding:28px;text-align:center;color:var(--gray);font-size:0.85rem;">
-      <i class="fas fa-stopwatch" style="font-size:1.6rem;display:block;margin-bottom:8px;color:var(--gray-light);"></i>
-      No personal best times yet. Compete in an event to set your first record!</div>`;
-    return;
-  }
-  $('pbGrid').innerHTML = PERSONAL_BESTS.map(pb => `
-    <div class="pf-pb-item">
-      <div class="pf-pb-event">${escHtml(pb.event)}</div>
-      <div class="pf-pb-time">${escHtml(pb.time)}</div>
-      <div class="pf-pb-sub">
-        <i class="fas fa-trophy" style="color:#b7791f;font-size:0.65rem;"></i> ${escHtml(pb.meet)}
-        ${pb.improve ? `<span class="pb-improve"><i class="fas fa-arrow-down"></i> ${escHtml(pb.improve)}</span>` : ''}
-      </div>
-    </div>`).join('');
-}
-
-// ── Render History ────────────────────────────────────────────
-function rankCell(rank){
-  if (rank === null) return '<span style="color:var(--gray)">—</span>';
-  const cls = rank===1?'rank-gold':rank===2?'rank-silver':rank===3?'rank-bronze':'';
-  const medal = rank<=3 ? '<i class="fas fa-medal"></i>' : '';
-  const ord = rank===1?'st':rank===2?'nd':rank===3?'rd':'th';
-  return `<span class="pf-rank ${cls}">${medal} ${rank}${ord}</span>`;
-}
-
-function renderHistory(filter='') {
-  const rows = HISTORY.filter(h => !filter || h.stroke === filter);
-  const tbody = $('historyBody');
-  if (rows.length === 0) {
-    const msg = HISTORY.length === 0
-      ? 'No event history yet. Register for a tournament to get started.'
-      : 'No events match this filter.';
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--gray);">${msg}</td></tr>`;
-    return;
-  }
-  tbody.innerHTML = rows.map(h => {
-    const isNT = h.time.toUpperCase()==='NT' || h.status!=='OK';
-    const timeDisp = h.status==='OK' ? `<span class="pf-h-time">${escHtml(h.time)}</span>` : `<span class="pf-h-time nt">${h.status==='DNS'?'—':h.time}</span>`;
-    const statusCls = `status-${h.status.toLowerCase()}`;
-    return `<tr>
-      <td class="pf-h-event">${escHtml(h.event)}</td>
-      <td style="color:var(--gray);font-size:0.78rem;">${escHtml(h.tournament)}</td>
-      <td>${timeDisp}</td>
-      <td>${rankCell(h.rank)}</td>
-      <td><span class="pf-status ${statusCls}">${escHtml(h.status)}</span></td>
-    </tr>`;
-  }).join('');
-}
-
-// ── Render Detail List ────────────────────────────────────────
-function fmtDob(dob){ if(!dob) return 'Not set'; const [y,m,d]=dob.split('-'); return `${d}/${m}/${y}`; }
-
-function renderDetails() {
-  const age = PROFILE.dob ? (2026 - new Date(PROFILE.dob).getFullYear()) + ' yrs' : 'Not set';
-  const rows = [
-    { label:'Gender',        value:PROFILE.gender || 'Not set', locked:true },
-    { label:'Date of Birth', value:fmtDob(PROFILE.dob), locked:true },
-    { label:'Competition Age', value:age },
-    { label:'Category',      value:PROFILE.category || 'Not set' },
-    { label:'School / Inst.',value:PROFILE.schoolName || '—' },
-    { label:'Nationality',   value:PROFILE.nationality || 'Indian' },
-    { label:'Blood Group',   value:PROFILE.bloodGroup || '—' },
-    { label:'SFI Serial No.', value:PROFILE.serialNo || '—' },
-    { label:'Parent / Guardian', value:PROFILE.parentName || '—' },
-    { label:'Contact',       value:PROFILE.parentPhone || '—' },
-    { label:'Email',         value:PROFILE.parentEmail || '—' },
-    { label:'City / State',  value:`${PROFILE.city || '—'}, ${PROFILE.state}` },
-  ];
-  $('detailList').innerHTML = rows.map(r => `
-    <div class="pf-detail-row">
-      <span class="pf-detail-label">${escHtml(r.label)}${r.locked?'<span class="pf-locked-badge"><i class="fas fa-lock"></i></span>':''}</span>
-      <span class="pf-detail-value">${escHtml(r.value)}</span>
-    </div>`).join('');
-}
-
-// ── My registrations: each meet entry and its approval decision ──
-// Decisions the parent hasn't seen yet are highlighted once (per browser)
-const SEEN_KEY = uid => `swimfest_reg_seen_${uid}`;
-let SEEN_BEFORE = 0;     // decisions after this time are "new" on this visit
-
-function fmtDay(d) {
+// ── Dates ─────────────────────────────────────────────────────
+function parseDay(d) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || ''));
-  return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
 }
+function todayStart() { const t = new Date(); t.setHours(0,0,0,0); return t; }
+function fmtDay(d) {
+  const x = parseDay(d);
+  return x ? x.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+}
+function daysUntil(d) {
+  const x = parseDay(d); if (!x) return null;
+  return Math.round((x - todayStart()) / 86400000);
+}
+function inDays(n) {
+  if (n == null) return '';
+  if (n <= 0) return 'today';
+  if (n === 1) return 'tomorrow';
+  return `in ${n} days`;
+}
+function dateTile(d) {
+  const x = parseDay(d);
+  if (!x) return '<div class="pr-date is-tbc" aria-hidden="true"><b>TBC</b></div>';
+  const wd = x.toLocaleDateString('en-IN', { weekday: 'short' }).toUpperCase();
+  const mo = x.toLocaleDateString('en-IN', { month: 'short' }).toUpperCase();
+  return `<div class="pr-date" aria-hidden="true"><small>${wd}</small><b>${x.getDate()}</b><i>${mo}</i></div>`;
+}
+
+// ── Times ─────────────────────────────────────────────────────
+function clock(ms) {
+  if (ms == null || !(ms > 0)) return '';
+  const cs = Math.round(ms / 10), m = Math.floor(cs / 6000), s = Math.floor(cs / 100) % 60, h = cs % 100;
+  return `${m}:${String(s).padStart(2,'0')}.${String(h).padStart(2,'0')}`;
+}
+const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({1:'st',2:'nd',3:'rd'}[n % 10] || 'th'));
+
+// ── Load: parent, swimmers, entries ───────────────────────────
+async function loadAccount() {
+  const s = SESSION;
+  PARENT.name  = (s.name || '').replace(/\s*\(Parent\)$/i,'') || (s.email ? s.email.split('@')[0] : '');
+  PARENT.email = s.email || '';
+  PARENT.phone = s.phone || '';
+  if (!window.sb || !s.userId) return;
+
+  const { data: prof } = await window.sb.from('profiles').select('full_name, phone').eq('id', s.userId).maybeSingle();
+  if (prof) {
+    if (prof.full_name) PARENT.name = prof.full_name;
+    if (prof.phone) PARENT.phone = prof.phone;
+  }
+  const { data: sw, error } = await window.sb.from('swimmers')
+    .select('*, academies(academy_name, city)')
+    .eq('owner_id', s.userId).order('created_at', { ascending: true });
+  if (error) { LOAD_ERROR = "Couldn't load the swimmer's details. Check your connection and refresh."; console.warn('[SwimFest] swimmers:', error.message); return; }
+  SWIMMERS = sw || [];
+}
+
+function pickSwimmer() {
+  const want = new URLSearchParams(location.search).get('s') || (() => { try { return localStorage.getItem(PICK_KEY); } catch (_) { return null; } })();
+  CUR = SWIMMERS.find(x => x.swimmer_id === want) || SWIMMERS[0] || null;
+  fillProfile();
+}
+
+function fillProfile() {
+  const sw = CUR;
+  const ac = sw && sw.academies ? sw.academies : null;
+  Object.assign(PROFILE, {
+    name: sw ? sw.full_name : '',
+    gender: sw ? sw.gender || '' : '',
+    dob: sw ? sw.date_of_birth || '' : '',
+    category: sw && sw.category ? `${sw.gender === 'Girl' ? 'Girls' : 'Boys'} ${sw.category}` : '',
+    academy: ac ? ac.academy_name || '' : '',
+    academyCity: ac ? ac.city || '' : '',
+    schoolName: sw ? sw.school_name || '' : '',
+    nationality: sw ? sw.nationality || 'Indian' : 'Indian',
+    bloodGroup: sw ? sw.blood_group || '' : '',
+    serialNo: sw ? sw.sfi_serial_no || '' : '',
+    parentName: (sw && sw.parent_name) || PARENT.name,
+    parentPhone: (sw && sw.parent_phone) || PARENT.phone,
+    parentEmail: (sw && sw.parent_email) || PARENT.email,
+    idLocked: !!(sw && sw.date_of_birth),
+    hasSwimmer: !!sw,
+  });
+}
+
+async function loadEntries() {
+  ENTRIES = [];
+  if (!window.sb || !CUR) return;
+  const { data, error } = await window.sb.from('event_entries')
+    .select('entry_id, event_name, tournament_id, seed_time_ms, tournaments ( title, start_date, end_date, city ), heat_rows ( event_no, heat_number, lane_number, finish_time_ms, status, dq_code, official_rank )')
+    .eq('swimmer_id', CUR.swimmer_id);
+  if (error) { console.warn('[SwimFest] races:', error.message); return; }
+  ENTRIES = (data || []).map(e => {
+    const t = e.tournaments || {};
+    const h = (e.heat_rows || [])[0] || null;
+    const done = !!h && (h.finish_time_ms != null || (h.status && h.status !== 'OK'));
+    return {
+      race: e.event_name, meetId: e.tournament_id, meet: t.title || 'Meet', city: t.city || '',
+      start: t.start_date, end: t.end_date || t.start_date,
+      heat: h ? h.heat_number : null, lane: h ? h.lane_number : null, eventNo: h ? h.event_no : null,
+      done, ms: h ? h.finish_time_ms : null, status: h ? h.status || 'OK' : null, dq: h ? h.dq_code : null,
+      place: h ? h.official_rank : null,
+    };
+  });
+}
+
+// ── Registrations (bookings) and approval decisions ───────────
+const SEEN_KEY = uid => `swimfest_reg_seen_${uid}`;
+let SEEN_BEFORE = 0;
 
 async function loadRegistrations() {
-  const s = window.SwimAuth ? window.SwimAuth.getSession() : null;
+  const s = SESSION;
   if (!window.sb || !s || !s.userId) return;
   try { SEEN_BEFORE = Number(localStorage.getItem(SEEN_KEY(s.userId))) || 0; } catch (_) {}
   const { data, error } = await window.sb.from('bookings')
@@ -229,9 +177,11 @@ async function loadRegistrations() {
       id: b.booking_id,
       meetId: t.tournament_id || b.tournament_id,
       meet: t.title || 'Meet',
+      swimmerId: b.swimmer_id,
       swimmer: (b.swimmers || {}).full_name || '',
-      when: [fmtDay(t.start_date), fmtDay(t.end_date)].filter(Boolean).join(' – '),
+      start: t.start_date, end: t.end_date || t.start_date,
       where: [t.venue_name, t.city].filter(Boolean).join(', '),
+      city: t.city || '',
       races: (b.event_entries || []).map(e => e.event_name),
       // RECEIVED: no approval column yet (don't claim it was approved).
       // An approved entry is only CONFIRMED once it's paid.
@@ -244,20 +194,14 @@ async function loadRegistrations() {
       isNew: !!(b.approval_status && b.approval_status !== 'PENDING' && decidedAt > SEEN_BEFORE),
     };
   });
-  // Confirmed meets count toward the "Tournaments" stat
-  PROFILE.stats.tournaments = REGISTRATIONS.filter(r => r.status === 'CONFIRMED' || r.status === 'RECEIVED').length;
   try { localStorage.setItem(SEEN_KEY(s.userId), String(Date.now())); } catch (_) {}
 }
 
-const REG_STATUS = {
-  RECEIVED: { cls: 'reg-upcoming',  label: 'Registered',           icon: 'clipboard-check', color: '#2563eb' },
-  PENDING:   { cls: 'reg-pending',   label: 'Waiting for approval', icon: 'clock',        color: '#d97706' },
-  APPROVED:  { cls: 'reg-upcoming',  label: 'Approved · pay to confirm', icon: 'indian-rupee-sign', color: '#2563eb' },
-  CONFIRMED: { cls: 'reg-confirmed', label: 'Confirmed',            icon: 'check',        color: '#16a34a' },
-  REJECTED:  { cls: 'reg-declined',  label: 'Declined',             icon: 'times',        color: '#dc2626' },
-};
+// The current swimmer's entries (all of them if the account has no swimmer row)
+const myRegs = () => CUR ? REGISTRATIONS.filter(r => r.swimmerId === CUR.swimmer_id) : REGISTRATIONS;
+const isPast = r => { const n = daysUntil(r.end); return n != null && n < 0; };
 
-const inr = n => '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const inr = n => '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 
 // ── Pay for an approved entry (Razorpay) ─────────────────────
 async function authToken() {
@@ -269,7 +213,7 @@ async function authToken() {
 
 async function payApi(path, payload) {
   const token = await authToken();
-  if (!token) throw new Error('Your sign-in has expired. Log in again, then pay.');
+  if (!token) throw new Error('Your sign-in has expired. Sign in again, then pay.');
   const r = await fetch(path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -296,8 +240,7 @@ async function afterPayment(bookingId, extra) {
   if (out.paid) {
     showToast('Payment received. Your entry is confirmed.', 'success');
     await loadRegistrations();
-    renderHeader();
-    renderRegistrations();
+    renderAll();
   } else {
     showToast('Payment not completed yet. If money was taken, it will show here within a few minutes.', 'warn');
   }
@@ -306,7 +249,7 @@ async function afterPayment(bookingId, extra) {
 async function startPayment(bookingId, btn) {
   const label = btn.innerHTML;
   btn.disabled = true;
-  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Opening payment…';
+  btn.textContent = 'Opening payment…';
   try {
     const [order] = await Promise.all([payApi('/api/pay-create', { booking_id: bookingId }), loadRazorpay()]);
     const rzp = new window.Razorpay({
@@ -317,7 +260,7 @@ async function startPayment(bookingId, btn) {
       name: 'SwimFest',
       description: order.description,
       prefill: order.prefill,
-      theme: { color: '#0b5cad' },
+      theme: { color: '#0057d9' },
       handler: resp => afterPayment(bookingId, {
         razorpay_payment_id: resp.razorpay_payment_id,
         razorpay_signature: resp.razorpay_signature,
@@ -341,104 +284,385 @@ async function reconcilePayments() {
   for (const r of open) {
     try { const out = await payApi('/api/pay-verify', { booking_id: r.id }); if (out.paid) changed = true; } catch (_) {}
   }
-  if (changed) { await loadRegistrations(); renderHeader(); renderRegistrations(); }
+  if (changed) { await loadRegistrations(); renderAll(); }
 }
 
-function renderRegistrations() {
-  if (!REGISTRATIONS.length) {
-    $('regList').innerHTML = `<div style="padding:24px;text-align:center;color:var(--gray);font-size:0.85rem;">
-      <i class="fas fa-clipboard-list" style="font-size:1.6rem;display:block;margin-bottom:8px;color:var(--gray-light);"></i>
-      No registrations yet.
-      <a href="register.html" style="display:inline-block;margin-top:10px;color:var(--primary);font-weight:600;">Register for an event →</a></div>`;
-    return;
+// ── Numbers ───────────────────────────────────────────────────
+function stats() {
+  const regs = myRegs().filter(r => r.status !== 'REJECTED');
+  const swum = ENTRIES.filter(e => e.done);
+  return {
+    meets: regs.length,
+    due: regs.filter(r => r.status === 'APPROVED').length,
+    races: swum.length,
+    medals: swum.filter(e => e.status === 'OK' && e.place >= 1 && e.place <= 3).length,
+  };
+}
+
+function bestTimes() {
+  const best = new Map();
+  ENTRIES.filter(e => e.done && e.status === 'OK' && e.ms > 0).forEach(e => {
+    const b = best.get(e.race);
+    if (!b || e.ms < b.ms) best.set(e.race, e);
+  });
+  return [...best.values()].sort((a, b) => a.race.localeCompare(b.race));
+}
+
+function nextRace() {
+  return ENTRIES
+    .filter(e => !e.done && e.lane != null && (daysUntil(e.end) ?? 0) >= 0)
+    .sort((a, b) => String(a.start).localeCompare(String(b.start)) || (a.eventNo || 0) - (b.eventNo || 0) || (a.heat || 0) - (b.heat || 0))[0] || null;
+}
+
+// ── Render: swimmer header / side menu ────────────────────────
+function renderWho() {
+  const name = PROFILE.name || PARENT.name || 'My profile';
+  $('prAvatar').textContent = initials(name);
+  $('prName').textContent = name;
+  const bits = [];
+  if (PROFILE.category) bits.push(`<b>${escHtml(PROFILE.category)}</b>`);
+  if (PROFILE.academy) bits.push(escHtml(PROFILE.academy));
+  else if (PROFILE.schoolName) bits.push(escHtml(PROFILE.schoolName));
+  if (!CUR) bits.push('No swimmer added yet');
+  $('prGroup').innerHTML = bits.join(' · ');
+  $('prOverviewSub').textContent = CUR ? `Everything for ${firstName(PROFILE.name)} in one place.` : 'Enter a meet to add your swimmer.';
+
+  // Switch links: side menu on laptops, under the name on phones
+  const others = SWIMMERS.filter(s => !CUR || s.swimmer_id !== CUR.swimmer_id);
+  $('prSwitchDesk').innerHTML = others.map(s =>
+    `<button type="button" class="pr-side-link" data-switch="${escHtml(s.swimmer_id)}">Switch to ${escHtml(firstName(s.full_name))}</button>`).join('');
+  $('prSwitchPhone').innerHTML = others.map(s =>
+    `<button type="button" class="pr-link" data-switch="${escHtml(s.swimmer_id)}">Switch to ${escHtml(firstName(s.full_name))}</button>`).join(' ');
+  document.title = `${CUR ? PROFILE.name + ' · ' : ''}My profile | SwimFest`;
+}
+
+function renderStats() {
+  const st = stats();
+  const tile = (n, label) => `<div class="pr-stat"><b>${n}</b><span>${label}</span></div>`;
+  $('prStats').innerHTML = tile(st.meets, st.meets === 1 ? 'Meet entered' : 'Meets entered')
+    + tile(st.due, st.due === 1 ? 'Payment due' : 'Payments due')
+    + tile(st.races, st.races === 1 ? 'Race swum' : 'Races swum')
+    + tile(st.medals, st.medals === 1 ? 'Medal' : 'Medals');
+}
+
+// ── Render: meets (table on laptops, list on phones) ─────────
+function shortDay(d) {
+  const x = parseDay(d);
+  return x ? x.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }) : 'Dates TBC';
+}
+function meetState(r) {
+  const entry = ENTRIES.find(e => e.meetId === r.meetId && e.lane != null && !e.done);
+  let chip = '', short = '', action = '', note = '';
+  if (r.status === 'APPROVED') {
+    chip = `Approved · pay ${r.amount ? inr(r.amount) : ''}`; short = `Pay ${r.amount ? inr(r.amount) : ''}`;
+    chip = `<span class="pr-chip pay">${chip}</span>`; short = `<span class="pr-chip pay">${short}</span>`;
+    action = `<button type="button" class="pr-btn pr-btn-pay" data-pay="${escHtml(r.id)}">Pay now</button>`;
+  } else if (r.status === 'CONFIRMED') {
+    chip = `<span class="pr-chip ok">Paid${entry ? ` · Heat ${entry.heat} · Lane ${entry.lane}` : ''}</span>`;
+    short = '<span class="pr-chip ok">Paid</span>';
+    if (entry) action = `<a class="pr-link" href="heatsheets.html?t=${encodeURIComponent(r.meetId)}">Heat sheet</a>`;
+  } else if (r.status === 'REJECTED') {
+    chip = short = '<span class="pr-chip bad">Declined</span>';
+    if (r.reason) note = `<p class="pr-meet-note bad"><b>Reason:</b> ${escHtml(r.reason)}</p>`;
+    if (!isPast(r)) action = `<a class="pr-link" href="register.html?t=${encodeURIComponent(r.meetId)}">Fix and enter again</a>`;
+  } else if (r.status === 'RECEIVED') {
+    chip = short = '<span class="pr-chip wait">Entered</span>';
+  } else {
+    chip = '<span class="pr-chip wait">Waiting for approval</span>'; short = '<span class="pr-chip wait">Waiting</span>';
   }
-  $('regList').innerHTML = REGISTRATIONS.map(r => {
-    const st = REG_STATUS[r.status] || REG_STATUS.PENDING;
-    return `
-    <div class="pf-reg-item${r.isNew ? ' is-new' : ''}">
-      <div class="pf-reg-icon" style="background:${st.color};"><i class="fas fa-${st.icon}"></i></div>
-      <div class="pf-reg-info">
-        <div class="pf-reg-name">${escHtml(r.meet)}${r.isNew ? '<span class="pf-reg-new">New</span>' : ''}</div>
-        <div class="pf-reg-date"><i class="fas fa-calendar-alt"></i> ${escHtml(r.when || 'Dates to be announced')}${r.where ? ' · ' + escHtml(r.where) : ''}</div>
-        ${r.swimmer || r.races.length ? `<div class="pf-reg-races">${escHtml(r.swimmer)}${r.swimmer && r.races.length ? ': ' : ''}${escHtml(r.races.join(', '))}</div>` : ''}
-        ${r.status === 'PENDING' ? '<div class="pf-reg-races">The organisers are checking the documents.</div>' : ''}
-        ${r.status === 'APPROVED' ? `<div class="pf-reg-races">Approved. Pay now to confirm the place.</div>
-          <button type="button" class="pf-reg-pay" data-pay="${escHtml(r.id)}"><i class="fas fa-lock"></i> Pay ${r.amount ? inr(r.amount) : ''} to confirm</button>` : ''}
-        ${r.status === 'CONFIRMED' ? '<div class="pf-reg-races">Paid. See you at the pool!</div>' : ''}
-        ${r.status === 'REJECTED' && r.reason ? `<div class="pf-reg-reason"><b>Reason:</b> ${escHtml(r.reason)}</div>` : ''}
-        ${r.status === 'REJECTED' ? `<a class="pf-reg-again" href="register.html?t=${encodeURIComponent(r.meetId)}">Fix and register again →</a>` : ''}
+  if (isPast(r) && r.status !== 'REJECTED') {
+    chip = short = ''; action = `<a class="pr-link" href="event.html?id=${encodeURIComponent(r.meetId)}">Results</a>`;
+  }
+  return { entry, chip, short, action, note };
+}
+
+function meetsTable(regs) {
+  return `<div class="pr-table-wrap pr-table-meets"><table class="pr-table">
+    <thead><tr><th>Meet</th><th>Date</th><th>Races</th><th>Status</th><th><span class="sr-only">Action</span></th></tr></thead>
+    <tbody>${regs.map(r => {
+      const m = meetState(r);
+      const who = !CUR && r.swimmer ? `<small>${escHtml(r.swimmer)}</small>` : '';
+      return `<tr class="${r.isNew ? 'is-new' : ''}">
+        <td><b>${escHtml(r.meet)}</b>${who}${m.note}</td>
+        <td>${escHtml(shortDay(r.start))}</td>
+        <td>${r.races.length || '—'}</td>
+        <td>${r.isNew ? '<span class="pr-chip new">New</span>' : ''}${m.chip}</td>
+        <td class="pr-td-act">${m.action}</td></tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+
+function meetsList(regs) {
+  return `<div class="pr-mlist">${regs.map(r => {
+    const m = meetState(r);
+    const n = r.races.length;
+    const bits = [shortDay(r.start)];
+    if (m.entry && r.status === 'CONFIRMED') bits.push(`Heat ${m.entry.heat}`, `Lane ${m.entry.lane}`);
+    else { if (r.city) bits.push(r.city); if (n) bits.push(`${n} race${n === 1 ? '' : 's'}`); }
+    if (!CUR && r.swimmer) bits.unshift(r.swimmer);
+    const side = m.short || (m.action && !m.action.includes('pr-btn') ? m.action : '');
+    const big = m.action.includes('pr-btn') ? m.action : (m.short && m.action ? `<p>${m.action}</p>` : '');
+    return `<div class="pr-mrow${r.isNew ? ' is-new' : ''}">
+      <div class="pr-mrow-top"><b>${r.isNew ? '<span class="pr-chip new">New</span>' : ''}${escHtml(r.meet)}</b>${side}</div>
+      <p>${escHtml(bits.join(' · '))}</p>${m.note}${big}</div>`;
+  }).join('')}</div>`;
+}
+
+const meetsBoth = regs => meetsTable(regs) + meetsList(regs);
+
+function wirePay(root) {
+  root.querySelectorAll('[data-pay]').forEach(b => b.addEventListener('click', () => startPayment(b.dataset.pay, b)));
+}
+
+function renderMeets() {
+  const regs = myRegs();
+  const coming = regs.filter(r => !isPast(r)).sort((a, b) => String(a.start || '9').localeCompare(String(b.start || '9')));
+  const past = regs.filter(isPast);
+  const none = `<p class="pr-empty">No meets coming up. <a href="index.html#upcoming-tournaments">Find a meet</a></p>`;
+  $('regList').innerHTML = coming.length ? meetsBoth(coming) : none;
+  // A new parent already sees the "Enter your first meet" guide above on phones
+  $('regList').closest('.pr-card').classList.toggle('pr-hide-phone', !regs.length);
+  $('prPastCard').hidden = !past.length;
+  $('prPastList').innerHTML = past.length ? meetsBoth(past) : '';
+  $('prMeetsPreviewCard').hidden = !regs.length;
+  $('prMeetsPreview').innerHTML = coming.length ? meetsTable(coming.slice(0, 5)) : none;
+  [$('regList'), $('prPastList'), $('prMeetsPreview')].forEach(wirePay);
+}
+
+// ── Render: to-do list ────────────────────────────────────────
+function renderTodo() {
+  const items = [];
+  myRegs().filter(r => r.status === 'APPROVED').forEach(r => items.push(
+    `<div class="pr-todo"><div><b>Pay for ${escHtml(r.meet)}</b><p>Approved${r.amount ? ' · ' + inr(r.amount) : ''}. Pay to confirm the place.</p></div>
+     <button type="button" class="pr-btn pr-btn-pay" data-pay="${escHtml(r.id)}">Pay</button></div>`));
+  myRegs().filter(r => r.status === 'REJECTED' && !isPast(r)).forEach(r => items.push(
+    `<div class="pr-todo"><div><b>Entry declined: ${escHtml(r.meet)}</b><p>${escHtml(r.reason || 'See the reason under My meets.')}</p></div>
+     <a class="pr-link" href="register.html?t=${encodeURIComponent(r.meetId)}">Fix</a></div>`));
+  if (CUR && !PROFILE.schoolName && !PROFILE.academy) items.push(
+    `<div class="pr-todo"><div><b>Add a school or academy</b><p>Needed on meet entries.</p></div>
+     <button type="button" class="pr-link" data-edit>Add</button></div>`);
+  const box = $('prTodo');
+  if (!items.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="pr-card"><div class="pr-card-head"><h3>To do<span class="pr-count">${items.length}</span></h3></div>${items.join('')}</div>`;
+  wirePay(box);
+}
+
+// ── Render: next race strip / first-meet guide ────────────────
+function nextHtml() {
+  const nr = nextRace();
+  if (nr) {
+    return `<section class="pr-next" aria-label="Next race">
+      <div class="pr-next-text"><p class="pr-eyebrow">Next race · ${escHtml(inDays(daysUntil(nr.start)))}</p>
+        <p class="pr-next-race">${escHtml(nr.race)}</p>
+        <p class="pr-next-meet">${escHtml(nr.meet)} · ${escHtml(shortDay(nr.start))}</p></div>
+      <div class="pr-next-boxes">
+        <div><small>Heat</small><b>${nr.heat}</b></div>
+        <div><small>Lane</small><b>${nr.lane}</b></div>
+        ${nr.eventNo ? `<div><small>Event</small><b>${nr.eventNo}</b></div>` : ''}
       </div>
-      <span class="pf-reg-status ${st.cls}">${st.label}</span>
-    </div>`;
-  }).join('');
-  $('regList').querySelectorAll('[data-pay]').forEach(b => b.addEventListener('click', () => startPayment(b.dataset.pay, b)));
+      <a class="pr-next-cta" href="heatsheets.html?t=${encodeURIComponent(nr.meetId)}">See heat sheet</a></section>`;
+  }
+  const paid = myRegs().filter(r => r.status === 'CONFIRMED' && !isPast(r))
+    .sort((a, b) => String(a.start).localeCompare(String(b.start)))[0];
+  if (paid) {
+    return `<section class="pr-next" aria-label="Next meet">
+      <div class="pr-next-text"><p class="pr-eyebrow">Next meet · ${escHtml(inDays(daysUntil(paid.start)))}</p>
+        <p class="pr-next-race">${escHtml(paid.meet)}</p>
+        <p class="pr-next-meet">${escHtml(shortDay(paid.start))}${paid.city ? ' · ' + escHtml(paid.city) : ''}</p>
+        <p class="pr-next-wait">Heat and lane appear here once the organizer makes the heat sheets.</p></div></section>`;
+  }
+  if (!myRegs().length) {
+    return `<section class="pr-card pr-start" aria-label="Enter your first meet">
+      <h3>Enter your first meet</h3>
+      <p>It takes about 5 minutes. Keep the birth certificate or Aadhaar photo ready.</p>
+      <ol class="pr-steps">
+        <li><span>1</span><div><b>Pick a meet</b><p>Open meets are on the home page.</p></div></li>
+        <li><span>2</span><div><b>Choose races</b><p>No best time yet? Leave it blank.</p></div></li>
+        <li><span>3</span><div><b>Pay once approved</b><p>The organizer checks the entry first.</p></div></li>
+      </ol>
+      <a href="index.html#upcoming-tournaments" class="pr-btn">Find a meet</a></section>`;
+  }
+  return '';
+}
+function renderNext() {
+  const html = nextHtml();
+  $('prNext').innerHTML = html;
+  $('prNextPhone').innerHTML = html;
+}
+
+// ── Render: best times + recent races ─────────────────────────
+function renderTimes() {
+  const pbs = bestTimes();
+  const who = firstName(PROFILE.name);
+  $('pbGrid').innerHTML = pbs.length
+    ? pbs.map(p => `<div class="pr-pb"><small>${escHtml(p.race)}</small><b>${clock(p.ms)}</b><span>${escHtml(p.meet)}</span></div>`).join('')
+    : `<div class="pr-card"><p class="pr-empty">Best times appear here after ${escHtml(who)}'s first meet.</p></div>`;
+
+  const done = ENTRIES.filter(e => e.done).sort((a, b) => String(b.start).localeCompare(String(a.start)));
+  $('historyBody').innerHTML = done.length ? done.map(e => {
+    const result = e.status !== 'OK' ? `${e.status}${e.dq ? ' ' + e.dq : ''}` : clock(e.ms) || '—';
+    const medal = e.status === 'OK' && e.place >= 1 && e.place <= 3;
+    return `<tr><td><b>${escHtml(e.race)}</b></td>
+      <td>${escHtml(e.meet)}<small>${escHtml(fmtDay(e.start))}</small></td>
+      <td class="pr-time">${escHtml(result)}</td>
+      <td class="pr-place${medal ? ' medal' : ''}">${e.place && e.status === 'OK' ? ord(e.place) : '—'}</td></tr>`;
+  }).join('') : '<tr><td colspan="4" style="color:var(--sf-muted);">No races swum yet.</td></tr>';
+}
+
+// ── Render: details ───────────────────────────────────────────
+function fmtDob(dob){ if(!dob) return ''; const [y,m,d]=dob.split('-'); return `${d}/${m}/${y}`; }
+
+function renderDetails() {
+  const row = (label, value, opts = {}) => `<div><dt>${escHtml(label)}${opts.locked ? '<span class="pr-lock">(locked)</span>' : ''}</dt>
+    <dd class="${value ? '' : 'missing'}">${escHtml(value || opts.empty || 'Not added')}</dd></div>`;
+  const cat = pfDeriveCategory(PROFILE.dob);
+  $('prSwimmerDetails').innerHTML = CUR ? [
+    row('Full name', PROFILE.name),
+    row('Gender', PROFILE.gender, { locked: PROFILE.idLocked }),
+    row('Date of birth', fmtDob(PROFILE.dob), { locked: PROFILE.idLocked }),
+    row('Age group', PROFILE.category || (cat ? cat.label : '')),
+    row('School', PROFILE.schoolName),
+    row('Academy', PROFILE.academy, { empty: 'None' }),
+    row('Blood group', PROFILE.bloodGroup),
+    row('SFI serial no.', PROFILE.serialNo, { empty: 'None' }),
+  ].join('') : `<div><dt>No swimmer yet</dt><dd class="missing">Added when you enter a meet</dd></div>`;
+  $('prParentDetails').innerHTML = [
+    row('Name', PROFILE.parentName),
+    row('Mobile', PROFILE.parentPhone),
+    row('Email', PROFILE.parentEmail),
+  ].join('');
 }
 
 // One-time notice at the top of the page for decisions made since the last visit
 function renderDecisionNotice() {
-  const fresh = REGISTRATIONS.filter(r => r.isNew);
+  const fresh = myRegs().filter(r => r.isNew);
+  const host = $('prNotice');
+  host.innerHTML = '';
   if (!fresh.length) return;
-  const approved = fresh.filter(r => r.status === 'APPROVED');
+  const approved = fresh.filter(r => r.status === 'APPROVED' || r.status === 'CONFIRMED');
   const declined = fresh.filter(r => r.status === 'REJECTED');
-  const line = r => `<li>${escHtml(r.swimmer ? r.swimmer + ' · ' : '')}${escHtml(r.meet)}${r.races.length ? ` (${r.races.length} race${r.races.length === 1 ? '' : 's'})` : ''}</li>`;
+  if (!approved.length && !declined.length) return;
+  const line = r => `<li>${escHtml(r.meet)}${r.races.length ? ` (${r.races.length} race${r.races.length === 1 ? '' : 's'})` : ''}</li>`;
   const box = document.createElement('div');
   box.className = 'pf-decision-notice ' + (declined.length ? 'bad' : 'ok');
   box.setAttribute('role', 'status');
   box.innerHTML = `
-    <i class="fas fa-${declined.length ? 'circle-exclamation' : 'circle-check'}" aria-hidden="true"></i>
     <div>
-      ${approved.length ? `<strong>Approved for ${approved.length === 1 ? 'this meet' : 'these meets'}. Pay under My registrations to confirm:</strong><ul>${approved.map(line).join('')}</ul>` : ''}
-      ${declined.length ? `<strong${approved.length ? ' style="display:block;margin-top:8px;"' : ''}>Declined. See the reason under My registrations:</strong><ul>${declined.map(line).join('')}</ul>` : ''}
+      ${approved.length ? `<strong>Approved. Pay to confirm the place:</strong><ul>${approved.map(line).join('')}</ul>` : ''}
+      ${declined.length ? `<strong${approved.length ? ' style="display:block;margin-top:8px;"' : ''}>Declined. See the reason under My meets:</strong><ul>${declined.map(line).join('')}</ul>` : ''}
     </div>
     <button type="button" class="pf-decision-close" aria-label="Dismiss"><i class="fas fa-times"></i></button>`;
   box.querySelector('.pf-decision-close').addEventListener('click', () => box.remove());
-  const main = document.querySelector('.pf-grid');
-  if (main && main.parentNode) main.parentNode.insertBefore(box, main);
+  host.appendChild(box);
 }
 
-// ── Render Academy Card ───────────────────────────────────────
-function renderAcademy() {
-  const card = $('academyCard');
-  if (!PROFILE.academy) {
-    card.innerHTML = `<div style="padding:24px;text-align:center;color:var(--gray);font-size:0.85rem;">
-      <i class="fas fa-building" style="font-size:1.6rem;display:block;margin-bottom:8px;color:var(--gray-light);"></i>
-      Not affiliated with any academy.</div>`;
-    return;
+function renderAll() {
+  renderWho(); renderStats(); renderTodo(); renderMeets(); renderNext(); renderTimes(); renderDetails();
+}
+
+// ── Tabs ──────────────────────────────────────────────────────
+// Laptop: overview · meets · times · swimmer · parent
+// Phone:  meets · times · details (= swimmer + parent)
+const PHONE = window.matchMedia('(max-width: 860px)');
+const TABS = ['overview', 'meets', 'times', 'swimmer', 'parent', 'details'];
+let TAB = 'overview';
+function fitTab(tab) {
+  if (tab === 'registrations') tab = 'meets';
+  if (!TABS.includes(tab)) tab = PHONE.matches ? 'meets' : 'overview';
+  if (PHONE.matches && (tab === 'overview')) tab = 'meets';
+  if (PHONE.matches && (tab === 'swimmer' || tab === 'parent')) tab = 'details';
+  if (!PHONE.matches && tab === 'details') tab = 'swimmer';
+  return tab;
+}
+function showTab(tab, push) {
+  TAB = tab = fitTab(tab);
+  document.querySelectorAll('.pr-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+  const visible = tab === 'details' ? ['swimmer', 'parent'] : [tab];
+  document.querySelectorAll('.pr-panel').forEach(p => { p.hidden = !visible.includes(p.dataset.panel); });
+  if (push) {
+    history.replaceState(null, '', tab === 'overview' ? location.pathname + location.search : '#' + tab);
+    if (PHONE.matches) document.querySelector('.pr-tabs').scrollIntoView({ block: 'nearest' });
+    else window.scrollTo({ top: 0 });
   }
-  const initials2 = PROFILE.academy.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
-  card.innerHTML = `
-    <div class="pf-academy-logo">${initials2}</div>
-    <div class="pf-academy-name">${escHtml(PROFILE.academy)}</div>
-    <div class="pf-academy-loc"><i class="fas fa-map-marker-alt"></i> ${escHtml(PROFILE.city)}, ${escHtml(PROFILE.state)}</div>
-    ${PROFILE.coach ? `<div class="pf-academy-coach">Coach: <strong>${escHtml(PROFILE.coach)}</strong></div>` : ''}
-    <a href="academy.html" class="pf-btn pf-btn-outline" style="width:100%;justify-content:center;">
-      <i class="fas fa-external-link-alt"></i> View Academy Profile
-    </a>`;
+}
+function initTabs() {
+  const all = [...document.querySelectorAll('.pr-tab')];
+  const shown = () => all.filter(b => b.offsetParent !== null);
+  all.forEach(b => {
+    b.addEventListener('click', () => showTab(b.dataset.tab, true));
+    b.addEventListener('keydown', e => {
+      const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      const list = shown(), i = list.indexOf(b);
+      const n = list[(i + d + list.length) % list.length];
+      n.focus(); showTab(n.dataset.tab, true);
+    });
+  });
+  document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.goto, true)));
+  PHONE.addEventListener('change', () => showTab(TAB, false));
+  showTab(location.hash.slice(1), false);
 }
 
-// ── Populate edit academy dropdown ────────────────────────────
-let ACADEMY_LIST = [];  // loaded from Supabase
+// ── Switch swimmer ────────────────────────────────────────────
+async function switchSwimmer(id) {
+  CUR = SWIMMERS.find(s => s.swimmer_id === id) || CUR;
+  try { localStorage.setItem(PICK_KEY, CUR.swimmer_id); } catch (_) {}
+  fillProfile();
+  await loadEntries();
+  renderAll();
+  renderDecisionNotice();
+}
 
+// ── Academy list for the edit pop-up ──────────────────────────
+let ACADEMY_LIST = [];
 async function populateEditAcademy() {
   const sel = $('editAcademy');
   if (!sel) return;
-  // Load academies from Supabase once
   if (ACADEMY_LIST.length === 0 && window.sb) {
     try {
       const { data } = await window.sb
-        .from('academies').select('academy_name, city').eq('status','APPROVED_ACTIVE').order('academy_name');
+        .from('academies').select('academy_id, academy_name, city').eq('status','APPROVED_ACTIVE').order('academy_name');
       if (data) ACADEMY_LIST = data;
     } catch (_) {}
   }
-  sel.innerHTML = '<option value="">None / Unattached</option>' +
-    ACADEMY_LIST.map(a=>`<option value="${escHtml(a.academy_name)}" ${a.academy_name===PROFILE.academy?'selected':''}>${escHtml(a.academy_name)}</option>`).join('');
+  // Keep the swimmer's current academy even if it isn't in the active list
+  const names = ACADEMY_LIST.map(a => a.academy_name);
+  if (PROFILE.academy && !names.includes(PROFILE.academy)) names.unshift(PROFILE.academy);
+  sel.innerHTML = '<option value="">None</option>' +
+    names.map(n => `<option value="${escHtml(n)}" ${n === PROFILE.academy ? 'selected' : ''}>${escHtml(n)}</option>`).join('');
 }
 
-// ── Edit modal ────────────────────────────────────────────────
+// ── Edit pop-up ───────────────────────────────────────────────
 window.closeEdit = function(){ const m=$('editModal'); m.classList.remove('active'); m.style.display='none'; };
 
+function openEdit() {
+  $('editName').value        = PROFILE.hasSwimmer ? PROFILE.name : '';
+  $('editParentName').value  = PROFILE.parentName || '';
+  $('editPhone').value       = (PROFILE.parentPhone || '').replace(/^\+?91(?=\d{10}$)/, '');
+  $('editEmail').value       = PROFILE.parentEmail || '';
+  $('editSerial').value      = PROFILE.serialNo || '';
+  $('editSchool').value      = PROFILE.schoolName || '';
+  $('editNationality').value = PROFILE.nationality || 'Indian';
+  $('editBloodGroup').value  = PROFILE.bloodGroup || '';
+  $('editDob').value         = PROFILE.dob || '';
+  editGender = (PROFILE.gender === 'Girl') ? 'Girl' : 'Boy';
+  document.querySelectorAll('.pf-gender-btn').forEach(b => b.classList.toggle('active', b.dataset.gender === editGender));
+
+  // Locked once saved: the age group depends on them
+  const locked = !!PROFILE.idLocked;
+  document.querySelectorAll('.pf-gender-btn').forEach(b => { b.disabled = locked; });
+  const dobEl = $('editDob');
+  dobEl.disabled = locked;
+  const dobBtn = dobEl.nextElementSibling && dobEl.nextElementSibling.classList.contains('sfd-btn') ? dobEl.nextElementSibling : null;
+  if (dobBtn) dobBtn.disabled = locked;
+  $('editLockNote').hidden = !locked;
+
+  updateEditDerived();
+  populateEditAcademy();
+  const m=$('editModal'); m.classList.add('active'); m.style.display='flex';
+}
+
 window.saveProfile = async function(){
-  // Gender and date of birth can't change once saved (they decide the age group)
   const dob = PROFILE.idLocked ? PROFILE.dob : $('editDob').value;
   const gender = PROFILE.idLocked ? PROFILE.gender : editGender;
   const cat = pfDeriveCategory(dob);
@@ -450,78 +674,61 @@ window.saveProfile = async function(){
   const email       = $('editEmail').value.trim();
   if (!swimmerName) return problem('editName', "Enter the swimmer's full name.");
   if (!parentName) return problem('editParentName', "Enter the parent or guardian's name.");
-  if (phoneDigits && !/^[6-9]\d{9}$/.test(phoneDigits)) return problem('editPhone', 'Enter a 10-digit Indian mobile number, e.g. 98765 43210.');
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return problem('editEmail', 'Enter a valid email address, e.g. yourname@gmail.com.');
-  if (dob && !cat) return problem('editDob', 'Swimmers must be 8 to 15 years old (U-10 to U-16).');
+  if (!phoneDigits) return problem('editPhone', "Enter the parent's mobile number.");
+  if (!/^[6-9]\d{9}$/.test(phoneDigits)) return problem('editPhone', 'Enter a 10-digit Indian mobile number, e.g. 98765 43210.');
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return problem('editEmail', 'Enter a valid email address, e.g. name@example.com.');
+  if (!dob) return problem('editDob', "Enter the swimmer's date of birth.");
+  if (!cat) return problem('editDob', 'Swimmers must be 8 to 15 years old (U-10 to U-16).');
+
+  const userId = SESSION ? SESSION.userId : null;
+  if (!window.sb || !userId) return showToast("Couldn't save: you're not signed in. Sign in again and retry.", 'warn');
 
   const saveBtn = $('editSaveBtn');
-  if (saveBtn) { saveBtn.disabled = true; saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…'; }
+  const label = saveBtn.innerHTML;
+  saveBtn.disabled = true; saveBtn.textContent = 'Saving…';
+  const done = () => { saveBtn.disabled = false; saveBtn.innerHTML = label; };
 
-  PROFILE.name        = swimmerName;
-  PROFILE.gender      = gender;
-  PROFILE.dob         = dob || PROFILE.dob;
-  PROFILE.category    = cat ? `${gender==='Girl'?'Girls':'Boys'} ${cat.label}` : PROFILE.category;
-  PROFILE.parentPhone = phoneDigits ? '+91' + phoneDigits : '';
-  PROFILE.parentEmail = email;
-  PROFILE.serialNo    = $('editSerial').value.trim();
-  PROFILE.schoolName  = $('editSchool')?.value.trim() || '';
-  PROFILE.nationality = $('editNationality')?.value || 'Indian';
-  PROFILE.bloodGroup  = $('editBloodGroup')?.value || '';
-  PROFILE.parentName  = parentName;
-  PROFILE.academy     = $('editAcademy').value;
-
-  const ac = ACADEMY_LIST.find(a=>a.academy_name===PROFILE.academy);
-  if (ac) { PROFILE.city = ac.city || PROFILE.city; }
-  PROFILE.coach = '';
-
-  // Persist to Supabase (create swimmer row if none exists)
-  const session = window.SwimAuth ? window.SwimAuth.getSession() : null;
-  const userId  = session ? session.userId : null;
-  if (window.sb && userId) {
-    try {
-      let academyId = ac ? await getAcademyId(PROFILE.academy) : null;
-      const payload = {
-        owner_id: userId, full_name: PROFILE.name, gender: PROFILE.gender,
-        date_of_birth: PROFILE.dob || null, category: cat ? cat.label : null,
-        sfi_serial_no: PROFILE.serialNo || null, parent_name: PROFILE.parentName,
-        parent_phone: PROFILE.parentPhone, parent_email: PROFILE.parentEmail,
-        academy_id: academyId, school_name: PROFILE.schoolName || null,
-        nationality: PROFILE.nationality || 'Indian', blood_group: PROFILE.bloodGroup || null,
-      };
-      // Does a swimmer row already exist for this account?
-      const { data: existing } = await window.sb.from('swimmers')
-        .select('swimmer_id').eq('owner_id', userId).limit(1).maybeSingle();
-      if (existing) {
-        await window.sb.from('swimmers').update(payload).eq('swimmer_id', existing.swimmer_id);
-      } else {
-        await window.sb.from('swimmers').insert(payload);
-      }
-      // The account belongs to the parent: keep their name and phone in step
-      await window.sb.from('profiles').update({ full_name: PROFILE.parentName, phone: PROFILE.parentPhone }).eq('id', userId);
-      if (PROFILE.dob) PROFILE.idLocked = true;
-    } catch (e) {
-      console.error('[SwimFest] profile save error:', e.message);
-      if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = '<i class="fas fa-save"></i> Save changes'; }
-      showToast("Couldn't save your changes. Check your connection and try again.", 'warn');
-      return;
-    }
+  const academyName = $('editAcademy').value;
+  let academyId = null;
+  if (academyName) {
+    const known = ACADEMY_LIST.find(a => a.academy_name === academyName);
+    academyId = known ? known.academy_id : (CUR && PROFILE.academy === academyName ? CUR.academy_id : null);
   }
-
-  if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = '<i class="fas fa-save"></i> Save changes'; }
+  const payload = {
+    owner_id: userId, full_name: swimmerName, gender,
+    date_of_birth: dob, category: cat.label,
+    sfi_serial_no: $('editSerial').value.trim() || null,
+    parent_name: parentName, parent_phone: '+91' + phoneDigits, parent_email: email || null,
+    academy_id: academyId, school_name: $('editSchool').value.trim() || null,
+    nationality: $('editNationality').value || 'Indian', blood_group: $('editBloodGroup').value || null,
+  };
+  try {
+    const q = CUR
+      ? window.sb.from('swimmers').update(payload).eq('swimmer_id', CUR.swimmer_id)
+      : window.sb.from('swimmers').insert(payload);
+    const { data: saved, error } = await q.select('*, academies(academy_name, city)').single();
+    if (error) throw error;
+    // The account belongs to the parent: keep their name and phone in step
+    const { error: pErr } = await window.sb.from('profiles').update({ full_name: parentName, phone: payload.parent_phone }).eq('id', userId);
+    if (pErr) console.warn('[SwimFest] parent profile:', pErr.message);
+    const i = SWIMMERS.findIndex(s => s.swimmer_id === saved.swimmer_id);
+    if (i >= 0) SWIMMERS[i] = saved; else SWIMMERS.push(saved);
+    CUR = saved;
+    PARENT.name = parentName; PARENT.phone = payload.parent_phone;
+    fillProfile();
+  } catch (e) {
+    console.error('[SwimFest] profile save error:', e.message);
+    done();
+    const dup = /duplicate|unique/i.test(e.message || '') && /sfi|serial/i.test(e.message || '');
+    showToast(dup ? 'That SFI serial number is already used by another swimmer.' : "Couldn't save your changes. Check your connection and try again.", 'warn');
+    return;
+  }
+  done();
   closeEdit();
-  renderHeader(); renderDetails(); renderAcademy();
-  showToast('Profile saved.','success');
+  renderAll();
+  showToast('Details saved.', 'success');
 };
 
-async function getAcademyId(name) {
-  if (!window.sb || !name) return null;
-  try {
-    const { data } = await window.sb.from('academies').select('academy_id').eq('academy_name', name).maybeSingle();
-    return data ? data.academy_id : null;
-  } catch (_) { return null; }
-}
-
-// ── Edit modal: gender toggle + DOB derive + open ─────────────
 function initEditExtras() {
   document.querySelectorAll('.pf-gender-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -543,86 +750,53 @@ function updateEditDerived() {
   const box = $('editDerived');
   if (!dob) { box.style.display='none'; return; }
   const cat = pfDeriveCategory(dob);
-  if (!cat) { box.style.display=''; box.innerHTML = `<span class="pd-pill err"><i class="fas fa-exclamation-triangle"></i> Not U-10 to U-16</span>`; return; }
+  if (!cat) { box.style.display=''; box.innerHTML = `<span class="pd-pill err">Not U-10 to U-16</span>`; return; }
   box.style.display='';
-  box.innerHTML = `<span class="pd-pill"><i class="fas fa-birthday-cake"></i> Age ${cat.age}</span>
+  box.innerHTML = `<span class="pd-pill">Age ${cat.age}</span>
     <span class="pd-pill cat">${editGender==='Girl'?'Girls':'Boys'} ${cat.label}</span>`;
 }
 
-// ── Logout ────────────────────────────────────────────────────
-function initLogout() {
-  $('logoutBtn').addEventListener('click', () => {
-    if (window.SwimAuth) window.SwimAuth.logout();
-    showToast('Signed out. Redirecting…','info');
-    setTimeout(()=>{ window.location.href='index.html'; }, 800);
-  });
+// ── Sign out ──────────────────────────────────────────────────
+function signOut() {
+  if (window.SwimAuth) window.SwimAuth.logout();
+  showToast('Signed out.', 'info');
+  setTimeout(() => { window.location.href = 'index.html'; }, 600);
 }
 
-// ── Toast ─────────────────────────────────────────────────────
 function showToast(msg, type = 'info') { SF.toast(msg, type); }
 
-
-// ── Bootstrap ─────────────────────────────────────────────────
+// ── Start ─────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', async () => {
-  // Auth guard — must be logged in to view profile
   const session = window.SwimAuth && window.SwimAuth.requireLogin();
   if (!session) return;
-  // If a super admin or staff lands on the swimmer profile, redirect to their role profile
+  // Staff and organizers have their own profile pages
   if (session.role === 'super_admin') { window.location.replace('saprofile.html'); return; }
   if (session.role === 'organizer') { window.location.replace('orgprofile.html'); return; }
   if (session.role === 'event_manager') { window.location.replace('admin.html'); return; }
+  SESSION = session;
 
-  await loadAccount();   // pull real account data from session + Supabase
-  await loadRegistrations();   // meet entries + approval decisions
-
-  renderHeader();
-  renderDecisionNotice();
-  renderPBs();
-  renderHistory();
-  renderDetails();
-  renderRegistrations();
-  if (location.hash === '#registrations' && $('regList')) $('regList').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  reconcilePayments();
-  renderAcademy();
-  populateEditAcademy();
-  initLogout();
+  initTabs();
   initEditExtras();
-
-  $('editProfileBtn').addEventListener('click', () => {
-    // No swimmer saved yet: don't pre-fill the parent's own name as the swimmer
-    $('editName').value        = PROFILE.hasSwimmer ? PROFILE.name : '';
-    $('editParentName').value  = PROFILE.parentName || '';
-    $('editPhone').value       = (PROFILE.parentPhone || '').replace(/^\+?91(?=\d{10}$)/, '');
-    $('editEmail').value       = PROFILE.parentEmail;
-    $('editSerial').value      = PROFILE.serialNo && PROFILE.serialNo !== '—' ? PROFILE.serialNo : '';
-    $('editSchool').value      = PROFILE.schoolName || '';
-    $('editNationality').value = PROFILE.nationality || 'Indian';
-    $('editBloodGroup').value  = PROFILE.bloodGroup || '';
-    $('editDob').value         = PROFILE.dob || '';
-
-    // Set gender toggle to current gender (default Boy)
-    editGender = (PROFILE.gender === 'Girl') ? 'Girl' : 'Boy';
-    document.querySelectorAll('.pf-gender-btn').forEach(b =>
-      b.classList.toggle('active', b.dataset.gender === editGender));
-
-    // Locked once saved: the age group depends on them
-    const locked = !!PROFILE.idLocked;
-    document.querySelectorAll('.pf-gender-btn').forEach(b => { b.disabled = locked; });
-    const dobEl = $('editDob');
-    dobEl.disabled = locked;
-    const dobBtn = dobEl.nextElementSibling && dobEl.nextElementSibling.classList.contains('sfd-btn') ? dobEl.nextElementSibling : null;
-    if (dobBtn) dobBtn.disabled = locked;
-    $('editLockNote').hidden = !locked;
-
-    updateEditDerived();
-    populateEditAcademy();
-    const m=$('editModal'); m.classList.add('active'); m.style.display='flex';
-  });
+  $('logoutBtn').addEventListener('click', signOut);
+  $('logoutBtn2').addEventListener('click', signOut);
+  $('editProfileBtn').addEventListener('click', openEdit);
   $('editModal').addEventListener('click', e => { if (e.target === $('editModal')) closeEdit(); });
+  document.addEventListener('click', e => {
+    const sw = e.target.closest('[data-switch]');
+    if (sw) { switchSwimmer(sw.dataset.switch); return; }
+    if (e.target.closest('[data-edit]')) openEdit();
+  });
 
-  $('historyFilter').addEventListener('change', function(){ renderHistory(this.value); });
-
-  // Mobile menu toggle
-  const mBtn = $('mobileMenuBtn'), mMenu = $('mobileMenu');
-  if (mBtn && mMenu) mBtn.addEventListener('click', () => mMenu.classList.toggle('active'));
+  try {
+    await loadAccount();
+    pickSwimmer();
+    await Promise.all([loadRegistrations(), loadEntries()]);
+  } catch (e) {
+    console.warn('[SwimFest] profile load:', e && e.message);
+    LOAD_ERROR = LOAD_ERROR || "Couldn't load everything. Check your connection and refresh.";
+  }
+  renderAll();
+  renderDecisionNotice();
+  if (LOAD_ERROR) showToast(LOAD_ERROR, 'warn');
+  reconcilePayments();
 });

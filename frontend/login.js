@@ -58,6 +58,8 @@ window.switchTab = function(tab) {
   Object.entries(forms).forEach(([key, id]) => { $(id).style.display = key === tab ? '' : 'none'; });
   $('tabLogin').classList.toggle('active', tab === 'login');
   $('tabSignup').classList.toggle('active', tab === 'signup');
+  $('tabLogin').setAttribute('aria-pressed', String(tab === 'login'));
+  $('tabSignup').setAttribute('aria-pressed', String(tab === 'signup'));
   // The Login / Sign Up tabs only make sense on those two views
   document.querySelector('.login-tabs').style.display = (tab === 'login' || tab === 'signup') ? '' : 'none';
   if (tab === 'forgot') {
@@ -161,12 +163,17 @@ window.handleResetPassword = async function(e) {
 window.togglePassword = function(fieldId, btn) {
   const input = $(fieldId);
   const icon  = btn.querySelector('i');
+  const label = btn.querySelector('span');
   if (input.type === 'password') {
     input.type = 'text';
     icon.className = 'fas fa-eye-slash';
+    if (label) label.textContent = 'Hide';
+    btn.setAttribute('aria-label', 'Hide password');
   } else {
     input.type = 'password';
     icon.className = 'fas fa-eye';
+    if (label) label.textContent = 'Show';
+    btn.setAttribute('aria-label', 'Show password');
   }
 };
 
@@ -208,10 +215,10 @@ function applyAccountType() {
   if (organizerFields) organizerFields.style.display = isOrg ? '' : 'none';
 
   if ($('signupSub'))        $('signupSub').textContent        = isOrg
-    ? 'Register as an organizer to host and manage your own swimming events.'
-    : 'Join SwimFest to register for competitions.';
-  if ($('signupPhoneLabel')) $('signupPhoneLabel').textContent = isOrg ? 'Contact Phone' : 'Phone (Parent / Guardian)';
-  if ($('signupNameLabel'))  $('signupNameLabel').textContent  = isOrg ? 'Contact Person Name' : 'Full Name';
+    ? 'Host and run your own swim meets.'
+    : 'Free for parents and swimmers.';
+  if ($('signupPhoneLabel')) $('signupPhoneLabel').textContent = isOrg ? 'Contact mobile' : "Parent's mobile";
+  if ($('signupNameLabel'))  $('signupNameLabel').textContent  = isOrg ? 'Contact person' : 'Full name';
 }
 
 function updateSignupDerived() {
@@ -533,6 +540,7 @@ function applyPreselectFromUrl() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  $('loginYear').textContent = new Date().getFullYear();
   initSignupExtras();
   showReasonBanner();
   applyPreselectFromUrl();
@@ -570,3 +578,56 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 });
+
+// ── Terms, Privacy and Help open in a pop-up (text comes from legal.html and the home page FAQ) ──
+(function initInfoPopup() {
+  const INFO = {
+    terms:   { title: 'Terms of service', page: 'legal.html', pick: d => d.getElementById('terms')?.closest('section') },
+    privacy: { title: 'Privacy policy',   page: 'legal.html', pick: d => d.getElementById('privacy')?.closest('section') },
+    refund:  { title: 'Refund & cancellation policy', page: 'legal.html', pick: d => d.getElementById('refund')?.closest('section') },
+    faq:     { title: 'Help', page: 'index.html', pick: d => d.querySelector('#faq .hp-faq') },
+  };
+  const cache = {};
+  const which = href => {
+    const m = /(legal\.html|index\.html)#(terms|privacy|refund|faq)\b/.exec(href || '');
+    return m ? m[2] : null;
+  };
+  async function loadInfo(key) {
+    if (cache[key]) return cache[key];
+    const r = await fetch(INFO[key].page, { cache: 'no-cache' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+    const node = INFO[key].pick(doc);
+    if (!node) throw new Error('section missing');
+    node.querySelectorAll('script, style, iframe, form, [on]').forEach(n => n.remove());
+    node.querySelectorAll('*').forEach(n => [...n.attributes].forEach(a => { if (/^on/i.test(a.name)) n.removeAttribute(a.name); }));
+    node.querySelector('h2')?.remove();           // the pop-up has its own heading
+    return (cache[key] = node.innerHTML);
+  }
+  async function openInfo(key, fallbackHref) {
+    const dlg = $('loginInfo');
+    if (!dlg || typeof dlg.showModal !== 'function') { location.href = fallbackHref; return; }
+    let html;
+    try { html = await loadInfo(key); } catch (_) { location.href = fallbackHref; return; }
+    $('loginInfoTitle').textContent = INFO[key].title;
+    $('loginInfoBody').innerHTML = html;
+    if (!dlg.open) dlg.showModal();
+    $('loginInfoBody').scrollTop = 0;
+    $('loginInfoBody').focus();
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const dlg = $('loginInfo');
+    if (!dlg) return;
+    // Footer links, and links inside the pop-up to another policy, swap the pop-up's text
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[data-info], #loginInfoBody a');
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const key = a.dataset.info || which(a.getAttribute('href'));
+      if (!key) return;                            // any other link opens normally
+      e.preventDefault();
+      openInfo(key, a.href);
+    });
+    $('loginInfoClose').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });   // click outside the box
+  });
+})();
