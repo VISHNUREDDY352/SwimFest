@@ -10,7 +10,7 @@
     <script src="core/help.js?v=7"></script>
     <title>Register — SwimFest</title>
     <link rel="stylesheet" href="styles.css?v=24">
-    <link rel="stylesheet" href="register.css?v=6">
+    <link rel="stylesheet" href="register.css?v=7">
     <link rel="stylesheet" href="core/sf.css?v=15">
 </head>
 <body data-shell="public" class="reg-body">
@@ -118,16 +118,19 @@
                             <input type="tel" id="parentContact" class="reg-input" placeholder="10-digit mobile number" inputmode="numeric" autocomplete="tel-national" maxlength="14"></div>
                         </div>
 
-                        <!-- School / Educational Institution (Required if no Academy selected) -->
+                        <!-- School and academy: at least one is needed, both are allowed -->
+                        <p class="reg-pair-note full-width" id="schoolAcademyNote"><strong>School and academy:</strong> fill in at least one. Add both if the swimmer has both.</p>
+
+                        <!-- School -->
                         <div class="reg-field">
-                            <label class="reg-label" for="schoolName">School <span class="optional-note">or pick an academy</span></label>
-                            <input type="text" id="schoolName" class="reg-input" placeholder="e.g. St. Bede's Higher Secondary School">
+                            <label class="reg-label" for="schoolName">School</label>
+                            <input type="text" id="schoolName" class="reg-input" aria-describedby="schoolAcademyNote" placeholder="e.g. St. Bede's Higher Secondary School">
                         </div>
 
                         <!-- Affiliated Academy -->
                         <div class="reg-field">
-                            <label class="reg-label" for="affiliatedAcademy">Academy <span class="optional-note">or enter a school</span></label>
-                            <select id="affiliatedAcademy" class="reg-select">
+                            <label class="reg-label" for="affiliatedAcademy">Academy <span class="optional-note">(if any)</span></label>
+                            <select id="affiliatedAcademy" class="reg-select" aria-describedby="schoolAcademyNote">
                                 <option value="">No academy</option>
                                 <!-- Populated dynamically from Academy Master (Rule 6.2) -->
                             </select>
@@ -521,6 +524,6 @@
     <script src="auth.js?v=16"></script>
     <script src="events.js?v=1"></script>
     <script src="swimmerdocs.js?v=1"></script>
-    <script src="register.js?v=17"></script>
+    <script src="register.js?v=18"></script>
 </body>
 </html>

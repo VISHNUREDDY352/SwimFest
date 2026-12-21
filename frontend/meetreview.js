@@ -169,7 +169,6 @@
                   <button type="button" class="ac-btn mr-btn-approve" id="mrApprove"><i class="fas fa-check"></i> Approve &amp; publish</button>
                   <button type="button" class="ac-btn mr-btn-reject" id="mrReject"><i class="fas fa-reply"></i> Send back</button>`
                 : `<span class="mr-decided" style="background:var(--ac-line-soft);">No decision needed: ${esc(stLabel.toLowerCase())}.</span>`}
-                <a class="ac-btn" style="background:#fff;border:1px solid var(--ac-line);color:var(--ac-ink);" href="event.html?id=${encodeURIComponent(t.tournament_id)}" target="_blank" rel="noopener"><i class="fas fa-up-right-from-square"></i> Parents' view</a>
               </div>
             </div>
           </div>

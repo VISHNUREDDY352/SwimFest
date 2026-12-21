@@ -260,8 +260,9 @@ function validateStep1() {
   const school = $('schoolName')?.value.trim() || '';
   const academy = $('affiliatedAcademy')?.value || '';
   if (!school && !academy) {
-    showError($('schoolName'), 'Please enter a School / Institution OR select an Affiliated Academy.');
-    showError($('affiliatedAcademy'), 'Please select an Affiliated Academy OR enter a School / Institution.');
+    // One message, under the school box; the academy box is only outlined
+    showError($('schoolName'), 'Enter the school or pick an academy. At least one is needed.');
+    $('affiliatedAcademy').classList.add('error');
     ok = false;
   }
 
@@ -1271,8 +1272,17 @@ function populateCoachDropdown(academyName) {
 }
 
 async function initAcademyCoachLinking() {
-  await populateAcademyDropdown();
+  // Filling in either one clears the "at least one" error on both
+  // (attached once, before the academy list loads)
+  const school = $('schoolName'), academy = $('affiliatedAcademy');
+  if (!school.dataset.pairBound) {
+    school.dataset.pairBound = '1';
+    const clearSchoolAcademy = () => { clearError(school); clearError(academy); };
+    school.addEventListener('input', clearSchoolAcademy);
+    academy.addEventListener('change', clearSchoolAcademy);
+  }
 
+  await populateAcademyDropdown();
   $('affiliatedAcademy').addEventListener('change', function () {
     populateCoachDropdown(this.value);
     state.swimmerData.coach   = '';

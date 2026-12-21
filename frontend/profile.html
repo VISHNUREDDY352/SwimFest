@@ -8,169 +8,135 @@
     <script src="core/components.js?v=2"></script>
     <script src="core/shell.js?v=5"></script>
     <script src="core/help.js?v=7"></script>
-    <title>Swimmer Profile — SwimFest</title>
+    <title>My profile | SwimFest</title>
     <link rel="stylesheet" href="styles.css?v=24">
-    <link rel="stylesheet" href="profile.css?v=9">
+    <link rel="stylesheet" href="profile.css?v=11">
     <link rel="stylesheet" href="core/sf.css?v=15">
 </head>
-<body>
+<body data-shell="public">
 
-    <!-- Navbar -->
-    <header class="navbar" id="navbar">
-        <div class="nav-container">
-            <a href="index.html" class="logo"><i class="fas fa-swimmer"></i> SwimFest</a>
-            <button class="state-selector">
-                <i class="fas fa-map-marker-alt"></i> Tamil Nadu <i class="fas fa-caret-down"></i>
-            </button>
-            <nav class="nav-links">
-                <a href="index.html" class="nav-link">Home</a>
-                <a href="index.html#ongoing-tournaments" class="nav-link">Ongoing</a>
-                <a href="index.html#upcoming-tournaments" class="nav-link">Upcoming</a>
-                <a href="index.html#past-events-archives" class="nav-link">Past</a>
-                <a href="academy.html" class="nav-link">Academy</a>
-            </nav>
-            <a href="index.html" class="btn-profile"><i class="fas fa-home"></i> Home</a>
-            <a href="profile.html" class="btn-register-login active-profile"><i class="fas fa-user"></i> My Profile</a>
-            <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
-        </div>
-    </header>
+    <main class="pr-page" id="main">
+        <div class="pr-layout">
 
-    <!-- Mobile Menu -->
-    <div class="mobile-menu" id="mobileMenu">
-        <a href="index.html" class="nav-link"><i class="fas fa-home"></i> Home</a>
-        <a href="index.html#ongoing-tournaments" class="nav-link">Ongoing</a>
-        <a href="index.html#upcoming-tournaments" class="nav-link">Upcoming</a>
-        <a href="index.html#past-events-archives" class="nav-link">Past</a>
-        <a href="academy.html" class="nav-link">Academy</a>
-        <a href="profile.html" class="nav-link"><i class="fas fa-user"></i> My Profile</a>
-    </div>
+            <!-- Swimmer: side menu on laptops, header with tabs on phones -->
+            <aside class="pr-side" aria-label="Swimmer">
+                <div class="pr-who">
+                    <span class="pr-avatar" id="prAvatar" aria-hidden="true">&hellip;</span>
+                    <div class="pr-who-text">
+                        <h1 class="pr-name" id="prName">Loading&hellip;</h1>
+                        <p class="pr-group" id="prGroup"></p>
+                        <p class="pr-switch-inline" id="prSwitchPhone"></p>
+                    </div>
+                </div>
+                <nav class="pr-tabs" role="tablist" aria-label="Profile sections">
+                    <button type="button" role="tab" class="pr-tab pr-desk-only" data-tab="overview" aria-selected="true">Overview</button>
+                    <button type="button" role="tab" class="pr-tab" data-tab="meets" aria-selected="false"><span class="pr-desk-only">My meets</span><span class="pr-phone-only">Meets</span></button>
+                    <button type="button" role="tab" class="pr-tab" data-tab="times" aria-selected="false">Best times</button>
+                    <button type="button" role="tab" class="pr-tab pr-desk-only" data-tab="swimmer" aria-selected="false">Swimmer details</button>
+                    <button type="button" role="tab" class="pr-tab pr-desk-only" data-tab="parent" aria-selected="false">Parent details</button>
+                    <button type="button" role="tab" class="pr-tab pr-phone-only" data-tab="details" aria-selected="false">Details</button>
+                </nav>
+                <div class="pr-side-foot">
+                    <div id="prSwitchDesk"></div>
+                    <button type="button" class="pr-side-link" id="logoutBtn">Sign out</button>
+                </div>
+            </aside>
 
-    <main class="pf-page">
-        <div class="pf-container">
+            <div class="pr-main">
+                <div id="prNotice"></div>
 
-            <!-- Profile Header Card -->
-            <div class="pf-header-card">
-                <div class="pf-header-cover"></div>
-                <div class="pf-header-body">
-                    <div class="pf-avatar" id="pfAvatar">…</div>
-                    <div class="pf-header-info">
-                        <div class="pf-name-row">
-                            <h1 class="pf-name" id="pfName">Loading…</h1>
-                            <span class="pf-verified" title="Verified account"><i class="fas fa-check-circle"></i> Verified</span>
+                <!-- Overview (laptop) -->
+                <section class="pr-panel" data-panel="overview" role="tabpanel" aria-label="Overview">
+                    <div class="pr-head">
+                        <div>
+                            <h2 class="pr-title">Overview</h2>
+                            <p class="pr-sub" id="prOverviewSub">Everything in one place.</p>
                         </div>
-                        <div class="pf-meta-row" id="pfMetaRow">
-                            <span class="pf-cat-pill" id="pfCategory">—</span>
-                            <span class="pf-meta-item"><i class="fas fa-id-badge"></i> <span id="pfSwimmerId">—</span></span>
-                            <span class="pf-meta-item"><i class="fas fa-building"></i> <span id="pfAcademy">—</span></span>
-                            <span class="pf-meta-item"><i class="fas fa-map-marker-alt"></i> <span id="pfLocation">—</span></span>
+                        <a href="index.html#upcoming-tournaments" class="pr-btn">Enter a meet</a>
+                    </div>
+                    <div class="pr-stats" id="prStats"></div>
+                    <div id="prNext"></div>
+                    <div class="pr-card" id="prMeetsPreviewCard">
+                        <div class="pr-card-head">
+                            <h3>My meets</h3>
+                            <button type="button" class="pr-link" data-goto="meets">See all</button>
+                        </div>
+                        <div id="prMeetsPreview"></div>
+                    </div>
+                </section>
+
+                <!-- Meets -->
+                <section class="pr-panel" data-panel="meets" role="tabpanel" aria-label="My meets" hidden>
+                    <div class="pr-head">
+                        <div>
+                            <h2 class="pr-title">My meets</h2>
+                            <p class="pr-sub">Every meet entered.</p>
+                        </div>
+                        <a href="index.html#upcoming-tournaments" class="pr-btn">Enter a meet</a>
+                    </div>
+                    <div class="pr-phone-only pr-stack" id="prNextPhone"></div>
+                    <div class="pr-phone-only pr-stack" id="prTodo"></div>
+                    <div class="pr-card">
+                        <div class="pr-card-head"><h3>Coming up</h3><a class="pr-link pr-phone-only" href="index.html#upcoming-tournaments">Enter a meet</a></div>
+                        <div id="regList"></div>
+                    </div>
+                    <div class="pr-card" id="prPastCard" hidden>
+                        <div class="pr-card-head"><h3>Finished</h3></div>
+                        <div id="prPastList"></div>
+                    </div>
+                </section>
+
+                <!-- Best times -->
+                <section class="pr-panel" data-panel="times" role="tabpanel" aria-label="Best times" hidden>
+                    <div class="pr-head">
+                        <div>
+                            <h2 class="pr-title">Best times</h2>
+                            <p class="pr-sub">The fastest official time in each race.</p>
                         </div>
                     </div>
-                    <div class="pf-header-actions">
-                        <button class="pf-btn pf-btn-outline" id="editProfileBtn"><i class="fas fa-pen"></i> Edit Profile</button>
-                        <a href="register.html" class="pf-btn pf-btn-primary"><i class="fas fa-plus"></i> Register for Event</a>
-                        <button class="pf-btn pf-btn-ghost" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Stat Strip -->
-            <div class="pf-stats">
-                <div class="pf-stat">
-                    <div class="pf-stat-icon"><i class="fas fa-swimmer"></i></div>
-                    <div>
-                        <div class="pf-stat-value" id="statEvents">0</div>
-                        <div class="pf-stat-label">Events Swum</div>
-                    </div>
-                </div>
-                <div class="pf-stat">
-                    <div class="pf-stat-icon" style="background:#fef3c7;color:#b7791f;"><i class="fas fa-medal"></i></div>
-                    <div>
-                        <div class="pf-stat-value" id="statMedals">0</div>
-                        <div class="pf-stat-label">Medals Won</div>
-                    </div>
-                </div>
-                <div class="pf-stat">
-                    <div class="pf-stat-icon" style="background:#d1fae5;color:#065f46;"><i class="fas fa-bolt"></i></div>
-                    <div>
-                        <div class="pf-stat-value" id="statPB">0</div>
-                        <div class="pf-stat-label">Personal Bests</div>
-                    </div>
-                </div>
-                <div class="pf-stat">
-                    <div class="pf-stat-icon" style="background:#e0e7ff;color:#3730a3;"><i class="fas fa-trophy"></i></div>
-                    <div>
-                        <div class="pf-stat-value" id="statTournaments">0</div>
-                        <div class="pf-stat-label">Tournaments</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Two column layout -->
-            <div class="pf-grid">
-
-                <!-- LEFT column -->
-                <div class="pf-col-main">
-
-                    <!-- Personal Bests -->
-                    <div class="pf-card">
-                        <div class="pf-card-header">
-                            <span><i class="fas fa-stopwatch"></i> Personal Best Times</span>
-                            <span class="pf-card-badge">Season 2026</span>
-                        </div>
-                        <div class="pf-pb-grid" id="pbGrid"></div>
-                    </div>
-
-                    <!-- Event History -->
-                    <div class="pf-card">
-                        <div class="pf-card-header">
-                            <span><i class="fas fa-history"></i> Recent Event History</span>
-                            <select class="pf-filter-select" id="historyFilter">
-                                <option value="">All Events</option>
-                                <option value="Freestyle">Freestyle</option>
-                                <option value="Backstroke">Backstroke</option>
-                                <option value="Breaststroke">Breaststroke</option>
-                                <option value="Butterfly">Butterfly</option>
-                            </select>
-                        </div>
-                        <div class="pf-history-wrap">
-                            <table class="pf-history-table" id="historyTable">
-                                <thead>
-                                    <tr>
-                                        <th>Event</th>
-                                        <th>Tournament</th>
-                                        <th>Time</th>
-                                        <th>Rank</th>
-                                        <th>Status</th>
-                                    </tr>
-                                </thead>
+                    <div class="pr-pbs" id="pbGrid"></div>
+                    <div class="pr-card">
+                        <div class="pr-card-head"><h3>Recent races</h3></div>
+                        <div class="pr-table-wrap">
+                            <table class="pr-table">
+                                <thead><tr><th>Race</th><th>Meet</th><th>Time</th><th>Place</th></tr></thead>
                                 <tbody id="historyBody"></tbody>
                             </table>
                         </div>
                     </div>
+                </section>
 
-                    <!-- Registered Tournaments -->
-                    <div class="pf-card">
-                        <div class="pf-card-header"><span><i class="fas fa-clipboard-list"></i> My Registrations</span></div>
-                        <div id="regList"></div>
+                <!-- Swimmer details -->
+                <section class="pr-panel" data-panel="swimmer" role="tabpanel" aria-label="Swimmer details" hidden>
+                    <div class="pr-head">
+                        <div>
+                            <h2 class="pr-title">Swimmer details</h2>
+                            <p class="pr-sub">Used on every meet entry.</p>
+                        </div>
+                        <button type="button" class="pr-btn pr-btn-line" id="editProfileBtn">Edit details</button>
                     </div>
-
-                    <!-- Academy Card -->
-                    <div class="pf-card pf-academy-card" id="academyCard"></div>
-
-                </div>
-
-                <!-- RIGHT column -->
-                <div class="pf-col-side">
-
-                    <!-- Profile Details -->
-                    <div class="pf-card">
-                        <div class="pf-card-header"><span><i class="fas fa-user"></i> Profile Details</span></div>
-                        <div class="pf-detail-list" id="detailList"></div>
+                    <div class="pr-card">
+                        <div class="pr-card-head pr-phone-only-flex"><h3>Swimmer</h3><button type="button" class="pr-link" data-edit>Edit</button></div>
+                        <dl class="pr-dl" id="prSwimmerDetails"></dl>
                     </div>
+                </section>
 
-                </div>
+                <!-- Parent details -->
+                <section class="pr-panel" data-panel="parent" role="tabpanel" aria-label="Parent details" hidden>
+                    <div class="pr-head">
+                        <div>
+                            <h2 class="pr-title">Parent details</h2>
+                            <p class="pr-sub">Where organizers send entry and payment updates.</p>
+                        </div>
+                        <button type="button" class="pr-btn pr-btn-line" data-edit>Edit details</button>
+                    </div>
+                    <div class="pr-card">
+                        <div class="pr-card-head pr-phone-only-flex"><h3>Parent or guardian</h3></div>
+                        <dl class="pr-dl" id="prParentDetails"></dl>
+                    </div>
+                    <button type="button" class="pr-btn pr-btn-line pr-phone-only" id="logoutBtn2">Sign out</button>
+                </section>
             </div>
-
         </div>
     </main>
 
@@ -257,6 +223,6 @@
     <script src="datepicker.js?v=4"></script>
     <script src="supabase.js?v=7"></script>
     <script src="auth.js?v=16"></script>
-    <script src="profile.js?v=9"></script>
+    <script src="profile.js?v=11"></script>
 </body>
 </html>
